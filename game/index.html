@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>賴柏勳｜遊戲企劃作品集</title>
+<meta name="description" content="賴柏勳的遊戲企劃作品集：賽爾號傷害計算機、原創世界觀《實驗體21號》、角色卡與劇本、AI 內容生產流程。">
+<style>
+  :root{
+    --bg:#0f1115; --card:#171a21; --line:#262b36;
+    --text:#e8eaf0; --muted:#9aa3b2; --accent:#e0b060;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;
+    line-height:1.75;
+  }
+  .wrap{max-width:860px; margin:0 auto; padding:64px 24px 96px}
+  header{border-bottom:1px solid var(--line); padding-bottom:32px; margin-bottom:40px}
+  h1{font-size:2rem; margin:0 0 8px; letter-spacing:.02em}
+  .tag{color:var(--accent); font-size:.95rem; letter-spacing:.08em; margin-bottom:16px}
+  .lead{font-size:1.05rem; color:var(--text); margin:0 0 24px}
+  .stats{display:flex; flex-wrap:wrap; gap:12px}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 16px; font-size:.9rem}
+  .stat b{color:var(--accent); font-size:1.1rem}
+  h2{font-size:1.1rem; color:var(--muted); font-weight:600; letter-spacing:.12em; margin:48px 0 20px}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:24px 24px 20px; margin-bottom:16px;
+  }
+  .card h3{margin:0 0 6px; font-size:1.15rem}
+  .card p{margin:0 0 12px; color:var(--muted); font-size:.95rem}
+  .card a{color:var(--accent); text-decoration:none; font-size:.9rem; word-break:break-all}
+  .card a:hover{text-decoration:underline}
+  .badge{display:inline-block; font-size:.72rem; color:var(--accent); border:1px solid var(--accent); border-radius:999px; padding:1px 9px; margin-left:8px; vertical-align:middle}
+  footer{margin-top:56px; padding-top:24px; border-top:1px solid var(--line); color:var(--muted); font-size:.9rem}
+  footer a{color:var(--accent); text-decoration:none}
+  @media(max-width:520px){ h1{font-size:1.6rem} .wrap{padding-top:40px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="tag">GAME DESIGNER / 遊戲企劃</div>
+    <h1>賴柏勳</h1>
+    <p class="lead">音樂系出身，把「感覺對」拆成公式與規格的人。</p>
+    <div class="stats">
+      <div class="stat"><b>1</b> 個會算數字的引擎</div>
+      <div class="stat"><b>11</b> 份世界觀文件</div>
+      <div class="stat"><b>1139</b> 段小說</div>
+      <div class="stat"><b>TOEIC 795</b></div>
+    </div>
+  </header>
+
+  <h2>作品</h2>
+
+  <div class="card">
+    <h3>賽爾號傷害計算機 <span class="badge">主力</span></h3>
+    <p>依官方公式重刻的傷害引擎：雙世代公式、39 檔亂數、回合結算順序、26×26 屬性矩陣、KO 率。<br>
+       不是查表工具，是回答「這一發打下去，會不會死」。</p>
+    <a href="https://github.com/zorrokurro/starburst-companion">github.com/zorrokurro/starburst-companion</a>
+  </div>
+
+  <div class="card">
+    <h3>原創世界觀《實驗體21號》</h3>
+    <p>核心規則「能力越強、自我越薄」；三大陣營＋第四勢力、11 份子文件、9 章小說。<br>
+       主角的成長曲線，其實是人格的崩解曲線。</p>
+    <a href="https://github.com/zorrokurro/strada-verso-game">github.com/zorrokurro/strada-verso-game</a>
+  </div>
+
+  <div class="card">
+    <h3>角色卡與劇本一場</h3>
+    <p>從《實驗體21號》抽主角：動機、恐懼、矛盾、語氣、成長弧；<br>
+       加一場含分支的戲，分支改的不是結局，是主角相信什麼。</p>
+    <a href="https://github.com/zorrokurro/strada-verso-game">github.com/zorrokurro/strada-verso-game</a>
+    <span style="color:var(--muted); font-size:.9rem; margin-left:8px">完整劇本可於面試提供</span>
+  </div>
+
+  <div class="card">
+    <h3>AI 內容生產流程</h3>
+    <p>生成 → 篩選 → 改寫 → 校稿 → 一致性檢查：角色語氣表、名詞表、canon checker、修改前後對照。<br>
+       用十萬字之後角色不走鐘，證明流程可用。</p>
+    <a href="./ai-workflow.html">看完整流程與檢查表 →</a>
+  </div>
+
+  <h2>遊戲資歷</h2>
+  <div class="card">
+    <p style="margin:0; color:var(--text)">
+      快打旋風 6｜大師　·　遊戲王｜大師　·　TFT｜大師　·　osu!｜世界排名 30 萬內<br>
+      賽爾號 PvP 環境研究、禁限表維護、12v12 模擬戰<br>
+      地平線 4/5/6、ACC 調校與遙測、特戰英豪、CS、戰地風雲、鬥陣特攻、英雄聯盟、GTA5、Minecraft
+    </p>
+  </div>
+  <p style="color:var(--muted); font-size:.9rem; margin-top:12px">
+    我玩的幾乎都是規則與數值密度高的遊戲——這也是我會去拆公式的原因。
+  </p>
+
+  <footer>
+    賴柏勳　·　0933157655　·　<a href="mailto:layjack102389@gmail.com">layjack102389@gmail.com</a><br>
+    作品為個人研究與練習，非商業專案。
+  </footer>
+
+</div>
+</body>
+</html>

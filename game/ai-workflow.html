@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 內容生產流程｜賴柏勳</title>
+<meta name="description" content="生成 → 篩選 → 校稿 → 一致性檢查：一套用於遊戲劇本、世界觀與文案的 AI 工作流。">
+<style>
+  :root{
+    --bg:#0f1115; --card:#171a21; --line:#262b36;
+    --text:#e8eaf0; --muted:#9aa3b2; --accent:#e0b060;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;
+    line-height:1.8;
+  }
+  .wrap{max-width:860px; margin:0 auto; padding:64px 24px 96px}
+  header{border-bottom:1px solid var(--line); padding-bottom:28px; margin-bottom:36px}
+  h1{font-size:1.8rem; margin:0 0 8px}
+  .tag{color:var(--accent); font-size:.9rem; letter-spacing:.08em; margin-bottom:12px}
+  .lead{color:var(--muted); margin:0}
+  h2{font-size:1.05rem; color:var(--muted); font-weight:600; letter-spacing:.12em; margin:40px 0 16px}
+  .step{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 22px; margin-bottom:12px}
+  .step h3{margin:0 0 6px; font-size:1.05rem}
+  .step p{margin:0; color:var(--muted); font-size:.95rem}
+  .step b{color:var(--accent)}
+  table{width:100%; border-collapse:collapse; font-size:.92rem; margin-top:8px}
+  th,td{border-bottom:1px solid var(--line); padding:10px 8px; text-align:left; vertical-align:top}
+  th{color:var(--muted); font-weight:600}
+  code{background:#11141a; border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:.88em}
+  .note{border-left:3px solid var(--accent); padding:8px 14px; color:var(--muted); background:#14171d; margin:16px 0}
+  footer{margin-top:48px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:.9rem}
+  a{color:var(--accent); text-decoration:none}
+  a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="tag">AI WORKFLOW / 內容生產</div>
+  <h1>生成 → 篩選 → 校稿 → 一致性檢查</h1>
+  <p class="lead">用於遊戲劇本、世界觀、角色對白與節慶文案。目標不是「AI 寫得快」，而是「十萬字之後，角色還是同一個人」。</p>
+</header>
+
+<h2>為什麼需要流程</h2>
+<p>單次生成不難，難的是<b>一致性</b>：同一個角色在不同章節用不同語氣、同一個名詞有三種譯法、AI 把簡體用語寫進台灣文本。這些問題不會在第一章出現，會在第十萬字爆開。所以流程的重點是「先約束，再生成，最後檢查」。</p>
+
+<h2>六個步驟</h2>
+
+<div class="step">
+  <h3>1. 設定（Setting）</h3>
+  <p>先寫<b>角色卡＋世界觀名詞表＋語氣規範</b>，再開始生成。沒有設定就生成，等於在製造不一致。</p>
+</div>
+
+<div class="step">
+  <h3>2. 生成（Generate）</h3>
+  <p>一次要 <b>10 個版本</b>，不要一次要 1 個完美的。用途：對白候選、任務文案、場景描述、分支走向。</p>
+</div>
+
+<div class="step">
+  <h3>3. 篩選（Select）</h3>
+  <p>用三個標準砍：<b>① 是否符合角色語氣 ② 是否推進劇情 ③ 是否有資訊冗餘</b>。留下 2–3 個，其餘不留戀。</p>
+</div>
+
+<div class="step">
+  <h3>4. 改寫（Rewrite）</h3>
+  <p>把選中的版本改成「能被演出」的台詞：縮短句子、補演出指示、刪掉小說式旁白。這一步<b>不交給 AI</b>，是人工核心。</p>
+</div>
+
+<div class="step">
+  <h3>5. 校稿（Proofread）</h3>
+  <p>檢查四件事：<b>錯字、簡體用語、名詞一致、標點與斷句</b>。台灣用語要逐條替換，不能只靠「看起來順」。</p>
+</div>
+
+<div class="step">
+  <h3>6. 一致性檢查（Canon Check）</h3>
+  <p>用名詞表與角色卡反向掃描：這個角色會不會這樣說話？這個名詞前面用過哪個版本？時間線有沒有矛盾？<b>把檢查結果寫回設定檔</b>，下一輪生成會更準。</p>
+</div>
+
+<h2>實際檢查表</h2>
+<table>
+  <tr><th>類別</th><th>檢查什麼</th><th>怎麼抓</th></tr>
+  <tr><td>角色語氣</td><td>用詞、句長、敬語、口頭禪</td><td>角色卡＋隨機抽 5 句比對</td></tr>
+  <tr><td>名詞</td><td>人名、地名、技能名、陣營名</td><td>名詞表全文搜尋，確認同一版本</td></tr>
+  <tr><td>台灣用語</td><td>簡體詞、中國用語、翻譯腔</td><td>對照表＋人工複查</td></tr>
+  <tr><td>時間線</td><td>事件先後、角色年齡、季節</td><td>時間軸文件＋章節標記</td></tr>
+  <tr><td>演出</td><td>台詞長度、分支旗標、觸發條件</td><td>逐場朗讀一次，標記超過 2 行的台詞</td></tr>
+</table>
+
+<h2>一個實際例子</h2>
+<p><b>問題</b>：AI 生成的主角台詞太文藝，像小說旁白，不像 18 歲的人會說的話。</p>
+<p><b>處理</b>：在角色卡補上「句子不超過 15 字、不用成語、緊張時會重複同一個詞」，再生成 10 個版本，只留 2 個，人工改成可演出的長度。</p>
+<p><b>結果</b>：台詞從 40 字降到 12 字，配音時不用斷句，情緒也更直接。</p>
+
+<div class="note">
+  這套流程不是「AI 取代人」，而是<b>把人的判斷放在對的位置</b>：AI 負責量，人負責選與改。
+  履歷上我不會寫「精通 AI」，只會寫「用這個流程做過哪些東西、檢查出哪些問題」。
+</div>
+
+<h2>用在哪裡</h2>
+<p>《實驗體21號》世界觀與 11 份子文件、角色卡與分支劇本、冰角三則節慶文案（中秋／過年／雙 11）、有聲書腳本與校稿。</p>
+
+<footer>
+  <a href="./">← 回作品集</a>　·　賴柏勳　·　<a href="mailto:layjack102389@gmail.com">layjack102389@gmail.com</a>
+</footer>
+
+</div>
+</body>
+</html>
