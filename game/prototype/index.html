@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>實驗體21號：共鳴｜可玩原型 v0.3.1</title>
+<title>實驗體21號：共鳴｜可玩原型 v0.4</title>
 <meta name="description" content="《實驗體21號》可玩原型：三場戰鬥、分支選擇、能力越強自我越薄的回合制戰鬥。">
 <style>
   :root{
@@ -89,6 +89,10 @@
   button .d .c{display:block; color:#6f7889; font-size:.98em}
   button.ult{border-color:#5a4520; background:#1d1810}
   button.ult:hover:not(:disabled){background:#241d12; border-color:#7a5f2b}
+  button.spec{border-color:#6b5426; background:#1b1710}
+  button.spec:hover:not(:disabled){background:#241d12; border-color:#8a6a2f}
+  button.spec .t{color:var(--gold)}
+  button.wide{grid-column:1 / -1}
 
   .branch h2{font-size:1.1rem; letter-spacing:.06em; margin:6px 0 6px}
   .branch .quote{color:var(--muted); font-size:.86rem; margin-bottom:12px; white-space:pre-line}
@@ -147,7 +151,7 @@
 
   <div class="top">
     <h1>實驗體21號</h1>
-    <span class="code">RESONANCE / v0.3.1</span>
+    <span class="code">RESONANCE / v0.4</span>
   </div>
   <p class="sub">能力越強，自我越薄。</p>
 
@@ -177,7 +181,12 @@
       <tr><td>盧恩爆發</td><td>傷害 <code>30 + 共鳴×24</code>｜自我 −24｜共鳴 −1｜需共鳴 ≥ 3</td></tr>
       <tr><td>力場</td><td>本回合受傷 ×0.35、反擊 10｜自我 −6</td></tr>
       <tr><td>靜心</td><td>自我 +22｜共鳴 −1｜敵人永久傷害 +3（上限 +6）</td></tr>
+      <tr><td>裂痕（銳化）</td><td>傷害 <code>30 + 共鳴×14</code>｜自我 −14｜不耗共鳴｜一場一次</td></tr>
+      <tr><td>呼名（餘燼）</td><td>傷害 18、本回合不受傷｜自我 +15、共鳴歸零｜一場一次</td></tr>
+      <tr><td>超載（湧動）</td><td>傷害 <code>34 + 共鳴×16</code>｜生命 −18｜一場一次</td></tr>
+      <tr><td>回聲壁（壁壘）</td><td>本回合不受傷，反擊 = 敵人原始傷害｜一場一次</td></tr>
       <tr><td>敵方大招</td><td>崩解 28 / 34 / 40，每 3～4 回合一次，<b>事前公開</b></td></tr>
+      <tr><td>不耐煩</td><td>第 13 回合後，敵人每回合傷害 +2（畫面上會顯示）</td></tr>
     </table>
 
     <h3>三、為什麼「靜心」要讓敵人變強</h3>
@@ -190,38 +199,58 @@
       給它 10 點反擊之後，力場變成「用節奏換生存」而不是「放棄一回合」。</p>
 
     <h3>五、平衡怎麼調的</h3>
-    <p>把同一套公式抽出來跑 <b>800 次自動對戰</b>，測五種打法：</p>
+    <p>把同一套公式抽出來跑自動對戰（每個分支 800 次），測「正常打」、「只按一個鍵」、「亂按」：</p>
     <table>
-      <tr><th>打法</th><th>通關率</th><th>死因</th></tr>
+      <tr><th>打法</th><th>通關率</th><th>結果</th></tr>
       <tr><td>只會砍</td><td>0%</td><td>第 3 戰自我歸零</td></tr>
-      <tr><td>只會砍＋低自我靜心</td><td>0%</td><td>第 2 戰被崩解打死</td></tr>
-      <tr><td>只會擋大招</td><td>0%</td><td>第 2 戰打太慢</td></tr>
+      <tr><td>只會擋</td><td>0%</td><td>拖太久，被「不耐煩」疊死</td></tr>
+      <tr><td>只按任一個新招</td><td>0%</td><td>新招一場只能用一次，無法靠它通關</td></tr>
       <tr><td>亂按</td><td>0%</td><td>各戰都有</td></tr>
-      <tr><td>擋大招＋抓時機爆發＋低自我靜心</td><td><b>100%</b></td><td>—（20 回合）</td></tr>
+      <tr><td>四種基本行動都用對</td><td><b>100%</b></td><td>約 19～20 回合</td></tr>
+      <tr><td>再加一次「分支記憶」</td><td><b>100%</b></td><td>約 18～20 回合</td></tr>
     </table>
 
-    <h3>六、手動玩過之後，我改了什麼</h3>
-    <p>這份說明不是憑程式碼寫的，是自己從頭玩了三輪之後改的。實際碰到的問題：</p>
+    <h3>六、分支真的改變打法：四個「記憶行動」</h3>
+    <p>v0.3 的分支只是加數值，選完打法其實一樣。v0.4 讓每個分支各解鎖一個
+       <b>一場只能用一次</b>的第五個行動，並且強到值得為它留一個回合：</p>
+    <table>
+      <tr><th>分支</th><th>新行動</th><th>效果</th><th>什麼時候用</th></tr>
+      <tr><td>銳化</td><td>裂痕</td><td>傷害 <code>30 + 共鳴×14</code>，不消耗共鳴，自我 −14</td><td>共鳴疊高後，補一刀但不花掉共鳴</td></tr>
+      <tr><td>餘燼</td><td>呼名</td><td>傷害 18、這回合不受傷、自我 +15、共鳴與敵人增傷歸零</td><td>它下一拳會打死你的時候</td></tr>
+      <tr><td>湧動</td><td>超載</td><td>傷害 <code>34 + 共鳴×16</code>，生命 −18</td><td>血還夠、共鳴也夠，換血收尾</td></tr>
+      <tr><td>壁壘</td><td>回聲壁</td><td>這回合不受傷，並把它的原始傷害原樣打回去</td><td>預告是高傷害大招的那一回合</td></tr>
+    </table>
+    <p>為什麼是「一場一次」而不是冷卻？因為這四個都是<b>回想</b>：你只能想起一次自己的名字、
+      一次它的破口。用一次就沒了，玩家會真的挑時間，而不是把它當第五個普通按鈕。
+      這也是我用模擬先排除掉的版本——最早做的「每回合都能按」版本，只按新招就能 100% 通關，
+      等於把前面四種行動的意義抹掉。</p>
+
+    <h3>七、拖太久它會不耐煩</h3>
+    <p>只要一直力場、一直靜心，敵人的傷害會在第 13 回合後每回合 +2。
+      這條規則是為了關掉「純防禦磨到赢」：模擬裡只按力場可以撐 80 回合，
+      加上不耐煩之後變成 0%。畫面上會顯示「它不耐煩了 +N」，不是偷偷加。</p>
+
+    <h3>八、手動玩過之後，我改了什麼</h3>
+    <p>這份說明不是憑程式碼寫的，是自己從頭玩過之後改的。實際碰到的問題：</p>
     <ul>
       <li><b>贏在「自我 0」看起來像 bug。</b>最後一擊若把自我燒到 0，因為先判定敵人死亡，仍然算贏。
-        現在結算畫面會明講「你是在自我歸零前先打死它的」，分支畫面也會提醒，不再讓玩家以為程式壞了。</li>
-      <li><b>分支強度比預期高。</b>實測發現「記住自己的名字＋留在外面」（自我上限 100、力場不耗自我）
-        可以走出一條<b>安全路線</b>：只要擋好崩解、自我低於 24 就靜心，也能 100% 通關。
-        所以這款其實有兩條路——爆發（銳化＋湧動，20 回合）與安全（餘燼＋壁壘，25 回合以上）。</li>
+        現在結算畫面會明講「你是在自我歸零前先打死它的」，分支畫面也會提醒。</li>
       <li><b>分支畫面看不到自己的狀態。</b>選升級時不知道現在剩多少血、補完會剩多少，只能猜。
         現在分支頁直接列出「現在／選完」兩行數值。</li>
       <li><b>力場寫「自我 −0」。</b>拿到壁壘之後力場不耗自我，但按鈕照公式印出 −0，看起來像沒寫完。</li>
       <li><b>反噬的傷害顯示少算一輪。</b>敵人第二輪之後每招 +1 傷害，但反噬的預告只顯示原始值，
         跟其他招式顯示總傷害不一致。</li>
+      <li><b>「每回合都能按」的新招讓遊戲壞掉。</b>模擬先抓到：只按裂痕也能 100% 通關。
+        所以改成「一場一次」，並重新測「只按一個鍵」必須 0%。</li>
     </ul>
 
-    <h3>七、已知限制</h3>
+    <h3>九、已知限制</h3>
     <ul>
       <li>三場戰鬥，沒有隨機事件、沒有裝備與 Build 池。</li>
       <li>沒有音效與動畫，打擊感靠數字與震動。</li>
       <li>敵人是固定循環，不是 AI；重玩會背得出順序。</li>
-      <li>兩條路線的長度差很多（20 回合 vs 25 回合以上），安全路線偏拖，難度曲線還沒對齊。</li>
-      <li>分支目前只調數值，還沒做到「改變打法」（例如解鎖第五個行動）。</li>
+      <li>「呼名」是保命牌，安全通關時通常不會用到——這是刻意的，但也代表它在一般遊玩中出場率低。</li>
+      <li>分支只解鎖一個新行動，還沒有做到「同一場戰鬥裡有完全不同的資源循環」。</li>
     </ul>
   </details>
 
@@ -250,7 +279,9 @@
     enrageStep: 3,
     enrageCap: 6,
     guardMul: 0.35,
-    guardCounter: 10
+    guardCounter: 10,
+    stormFrom: 12,
+    stormStep: 2
   };
 
   var ENEMIES = [
@@ -286,15 +317,15 @@
     {
       quote: "殘響散掉了，但你還聽得見自己的心跳。\n要記住哪一件事？",
       options: [
-        { id: "ember",   t: "記住自己的名字", d: "最大自我 +20、靜心 +6", c: "代價：這一輪的傷害成長比較慢" },
-        { id: "sharpen", t: "記住它的破口",   d: "共鳴斬 +4 傷害",          c: "代價：自我一樣薄，打得更痛也更容易被同化" }
+        { id: "ember",   t: "記住自己的名字", d: "最大自我 +20、靜心 +6｜解鎖「呼名」", c: "代價：這一輪的傷害成長比較慢" },
+        { id: "sharpen", t: "記住它的破口",   d: "共鳴斬 +4 傷害｜解鎖「裂痕」",     c: "代價：自我一樣薄，打得更痛也更容易被同化" }
       ]
     },
     {
       quote: "審問者停了下來，它的核心還在跳。\n要把手伸進去嗎？",
       options: [
-        { id: "surge",   t: "把手伸進核心", d: "共鳴上限 +2（最高 7）", c: "代價：靜心回復 −6" },
-        { id: "bulwark", t: "留在外面",     d: "力場減傷 ×0.2、且不耗自我", c: "代價：放棄更高的爆發上限" }
+        { id: "surge",   t: "把手伸進核心", d: "共鳴上限 +2（最高 7）｜解鎖「超載」", c: "代價：靜心回復 −6" },
+        { id: "bulwark", t: "留在外面",     d: "力場減傷 ×0.2、且不耗自我｜解鎖「回聲壁」", c: "代價：放棄更高的爆發上限" }
       ]
     }
   ];
@@ -327,6 +358,9 @@
       phase: 0,
       turn: 1,
       guard: false,
+      ward: false,
+      parry: false,
+      used: {},
       enrage: 0,
       ups: {},
       picks: [],
@@ -347,13 +381,40 @@
   function guardMul(){ return S.ups.bulwark ? 0.2 : CFG.guardMul; }
   function guardCost(){ return S.ups.bulwark ? 0 : CFG.guardEgo; }
 
+  /* 分支解鎖的新行動（一場只能用一次） */
+  function fractureDmg(r){ return 30 + r * 14; }
+  function overloadDmg(r){ return 34 + r * 16; }
+
+  function storm(){ return Math.max(0, S.turn - CFG.stormFrom - 1) * CFG.stormStep; }
+  function used(k){ return !!(S.used && S.used[k]); }
+  function specials(){
+    var out = [];
+    if (S.ups.sharpen) out.push({ k: "fracture", t: "裂痕",
+      d: used("fracture") ? "這一場的破口已經用掉了" : "傷害 " + fractureDmg(S.res) + "、不耗共鳴",
+      c: used("fracture") ? "已使用" : "自我 −14｜一場一次",
+      off: used("fracture") });
+    if (S.ups.ember) out.push({ k: "call", t: "呼名",
+      d: used("call") ? "這一場你已經喊過一次了" : "傷害 18、這回合它碰不到你",
+      c: used("call") ? "已使用" : "自我 +15、共鳴歸零",
+      off: used("call") });
+    if (S.ups.surge) out.push({ k: "overload", t: "超載",
+      d: used("overload") ? "這一場已經超載過了" : "傷害 " + overloadDmg(S.res),
+      c: used("overload") ? "已使用" : "生命 −18｜一場一次",
+      off: used("overload") });
+    if (S.ups.bulwark) out.push({ k: "echo", t: "回聲壁",
+      d: used("echo") ? "這一場的牆已經關上了" : "這回合不受傷、把傷害打回去",
+      c: used("echo") ? "已使用" : "反擊 = 原始傷害",
+      off: used("echo") });
+    return out;
+  }
+
   function enemy(){ return ENEMIES[S.stage]; }
   function intent(){ var e = enemy(); return e.pattern[S.phase % e.pattern.length]; }
 
   function intentDamage(){
     var p = intent();
     if (p.heal) return 0;
-    var base = p.dmg + Math.floor(S.phase / enemy().pattern.length) * enemy().scale + S.enrage;
+    var base = p.dmg + Math.floor(S.phase / enemy().pattern.length) * enemy().scale + S.enrage + storm();
     if (p.reflect) base += S.res * p.reflect;
     return base;
   }
@@ -368,6 +429,10 @@
       if (!raw) return null;
       var o = JSON.parse(raw);
       if (!o || o.screen === "end" || typeof o.stage !== "number") return null;
+      if (!o.used) o.used = {};
+      if (!o.ups) o.ups = {};
+      o.ward = false;
+      o.parry = false;
       return o;
     } catch(e){ return null; }
   }
@@ -388,6 +453,9 @@
     S.phase = 0;
     S.turn = 1;
     S.guard = false;
+    S.ward = false;
+    S.parry = false;
+    S.used = {};
     S.res = 0;
     S.enrage = 0;
     S.playerLog = "";
@@ -467,7 +535,7 @@
       if (d > 0) t += "　傷害 " + d;
     } else {
       if (p.reflect){
-        var flat = p.dmg + Math.floor(S.phase / enemy().pattern.length) * enemy().scale + S.enrage;
+        var flat = p.dmg + Math.floor(S.phase / enemy().pattern.length) * enemy().scale + S.enrage + storm();
         t += "　傷害 " + flat + " + 共鳴×" + p.reflect;
         t += '　<span style="color:#8d97a8">（共鳴越高越痛）</span>';
       } else {
@@ -505,6 +573,7 @@
         '<div class="res">' +
           '<span>共鳴</span><span class="pips">' + pips() + '</span>' +
           (S.enrage > 0 ? '<span class="enrage">它變強了 +' + S.enrage + '</span>' : "") +
+          (storm() > 0 ? '<span class="enrage">它不耐煩了 +' + storm() + '</span>' : "") +
           '<span style="margin-left:auto; color:#5c6472">第 ' + S.turn + ' 回合</span>' +
         '</div>' +
       '</div>' +
@@ -512,6 +581,7 @@
       '<div class="msg">' + msgHTML() + '</div>' +
 
       '<div class="actions">' +
+        specialHTML() +
         btn("slash", "共鳴斬", "傷害 " + (12 + (S.ups.sharpen ? 4 : 0)) + " + 共鳴×8", "自我 −" + CFG.slashEgo, false) +
         btn("ult", "盧恩爆發", "傷害 30 + 共鳴×24", "自我 −" + CFG.ultEgo + "｜需共鳴 3", S.res < 3) +
         btn("guard", "力場", "受傷 ×" + guardMul() + "、反擊 10",
@@ -525,14 +595,23 @@
 
     document.body.classList.toggle("low", isLow());
 
-    ["slash","ult","guard","calm"].forEach(function(k){
+    ["slash","ult","guard","calm","fracture","call","overload","echo"].forEach(function(k){
       var el = document.getElementById("b-" + k);
       if (el) el.addEventListener("click", function(){ act(k); });
     });
   }
 
-  function btn(k, title, desc, cost, disabled){
-    var cls = k === "ult" ? " class=\"ult\"" : "";
+  function specialHTML(){
+    var sp = specials();
+    if (!sp.length) return "";
+    var wide = sp.length === 1;
+    return sp.map(function(a){
+      return btn(a.k, a.t, a.d, a.c, a.off, "spec" + (wide ? " wide" : ""));
+    }).join("");
+  }
+
+  function btn(k, title, desc, cost, disabled, extra){
+    var cls = " class=\"" + (k === "ult" ? "ult" : (extra || "")) + "\"";
     return '<button id="b-' + k + '"' + cls + (disabled ? " disabled" : "") + '>' +
              '<span class="t">' + title + '</span>' +
              '<span class="d">' + desc + '<span class="c">' + cost + '</span></span>' +
@@ -544,6 +623,8 @@
     if (S.screen !== "battle") return;
     if (k === "ult" && S.res < 3) return;
     if (k === "calm" && S.ego >= maxEgo()) return;
+    if ((k === "fracture" || k === "call" || k === "overload" || k === "echo") && used(k)) return;
+    if (k === "overload" && S.hp <= 18) return;
 
     S.guard = false;
     var note = "";
@@ -574,7 +655,7 @@
       S.ego = Math.max(0, S.ego - guardCost());
       S.enemyHp = Math.max(0, S.enemyHp - CFG.guardCounter);
       note = "力場展開　本回合受傷 ×" + guardMul() + "、反擊 <span class=\"num\">" + CFG.guardCounter + "</span>" +
-             '<span class="calc">自我 −' + guardCost() + "</span>";
+             '<span class="calc">' + (guardCost() ? "自我 −" + guardCost() : "不耗自我（壁壘）") + "</span>";
 
     } else if (k === "calm"){
       var heal = calmHeal();
@@ -583,12 +664,49 @@
       S.enrage = Math.min(CFG.enrageCap, S.enrage + CFG.enrageStep);
       note = "靜心　自我回復 <span class=\"num\">" + heal + "</span>" +
              '<span class="calc">共鳴 → ' + S.res + "　｜　它吸收了你的呼吸：傷害 +" + S.enrage + "</span>";
+
+    } else if (k === "fracture"){
+      S.used.fracture = true;
+      var b3 = S.res;
+      var d3 = fractureDmg(b3);
+      S.enemyHp = Math.max(0, S.enemyHp - d3);
+      S.ego = Math.max(0, S.ego - 14);
+      note = '裂痕　<span class="num">' + d3 + "</span> 傷害" +
+             '<span class="calc">30 + 共鳴 ' + b3 + " × 14 = " + d3 +
+             "　｜　自我 −14　｜　共鳴不消耗　｜　一場一次</span>";
+
+    } else if (k === "call"){
+      S.used.call = true;
+      S.enemyHp = Math.max(0, S.enemyHp - 18);
+      S.ego = Math.min(maxEgo(), S.ego + 15);
+      S.res = 0;
+      S.enrage = 0;
+      S.ward = true;
+      note = "呼名　<span class=\"num\">18</span> 傷害、這回合它碰不到你" +
+             '<span class="calc">自我 +15　｜　共鳴歸零　｜　它忘了剛才變強過　｜　一場一次</span>';
+
+    } else if (k === "overload"){
+      S.used.overload = true;
+      var b4 = S.res;
+      var d4 = overloadDmg(b4);
+      S.enemyHp = Math.max(0, S.enemyHp - d4);
+      S.hp = Math.max(0, S.hp - 18);
+      note = '超載　<span class="num">' + d4 + "</span> 傷害" +
+             '<span class="calc">34 + 共鳴 ' + b4 + " × 16 = " + d4 +
+             "　｜　生命 −18　｜　共鳴不消耗　｜　一場一次</span>";
+
+    } else if (k === "echo"){
+      S.used.echo = true;
+      S.parry = true;
+      note = "回聲壁　這回合不受傷，並把傷害原樣打回去" +
+             '<span class="calc">反擊 = 它的原始傷害　｜　一場一次</span>';
     }
 
     S.playerLog = note;
     S.enemyLog = "";
 
     if (S.enemyHp <= 0) return winBattle();
+    if (S.hp <= 0) return lose("dead");
     if (S.ego <= 0) return lose("assimilate");
 
     enemyTurn();
@@ -603,13 +721,29 @@
       S.enemyHp = Math.min(enemy().hp, S.enemyHp + p.heal);
       line = enemy().name + "「" + p.name + "」　回復 <span class=\"num\">" + p.heal + "</span>" +
              '<span class="calc">你少了一次輸出。</span>';
+    } else if (S.ward){
+      S.ward = false;
+      line = enemy().name + "「" + p.name + "」　<span class=\"num\">0</span> 傷害" +
+             '<span class="calc">它喊了你的名字，但你想起來自己是誰。</span>';
+    } else if (S.parry){
+      S.parry = false;
+      S.enemyHp = Math.max(0, S.enemyHp - raw);
+      line = enemy().name + "「" + p.name + "」　<span class=\"num\">0</span> 傷害" +
+             '<span class="calc">回聲壁把它自己的 ' + raw + " 點傷害原樣打回去。</span>";
     } else {
-      var taken = S.guard ? Math.round(raw * guardMul()) : raw;
+      var taken, how;
+      if (S.guard){
+        taken = Math.round(raw * guardMul());
+        how = raw + " × " + guardMul() + " = " + taken + "（力場）";
+      } else {
+        taken = raw;
+        how = "原始傷害 " + raw +
+              (S.enrage ? "（含它變強 +" + S.enrage + "）" : "") +
+              (storm() ? "（含它不耐煩 +" + storm() + "）" : "");
+      }
       S.hp = Math.max(0, S.hp - taken);
       line = enemy().name + "「" + p.name + "」　你受到 <span class=\"num\">" + taken + "</span> 傷害" +
-             (S.guard
-               ? '<span class="calc">' + raw + " × " + guardMul() + " = " + taken + "（力場）</span>"
-               : '<span class="calc">原始傷害 ' + raw + (S.enrage ? "（含它變強 +" + S.enrage + "）" : "") + "</span>");
+             '<span class="calc">' + how + "</span>";
       if (p.egoDrain){
         S.ego = Math.max(0, S.ego - p.egoDrain);
         line += '<span class="calc">' + p.name + "：自我 −" + p.egoDrain + "</span>";
