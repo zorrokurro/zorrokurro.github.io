@@ -1,0 +1,446 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>實驗體21號：共鳴｜可玩原型</title>
+<meta name="description" content="《實驗體21號》世界觀的可玩原型：能力越強、自我越薄的回合制戰鬥。">
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#12161f; --line:#232a38;
+    --text:#e8eaf0; --muted:#8d97a8; --gold:#d8a94a;
+    --hp:#c0503f; --ego:#4a8fd8; --res:#d8a94a; --bad:#a83a3a;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;
+    line-height:1.7; overflow-x:hidden;
+  }
+  .wrap{max-width:620px; margin:0 auto; padding:14px 16px 56px}
+
+  /* ---- 標頭 ---- */
+  .top{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:6px}
+  .top h1{font-size:1.05rem; margin:0; letter-spacing:.14em; font-weight:600}
+  .top .code{color:var(--muted); font-size:.72rem; letter-spacing:.18em}
+  .sub{color:var(--muted); font-size:.8rem; margin:0 0 12px; letter-spacing:.04em}
+
+  /* ---- 敵方 ---- */
+  .enemy{
+    background:linear-gradient(180deg,#161b26 0%,#10141c 100%);
+    border:1px solid var(--line); border-radius:14px; padding:13px 16px; margin-bottom:10px;
+    position:relative; overflow:hidden;
+  }
+  .enemy.hit{animation:shake .32s}
+  @keyframes shake{
+    0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)}
+    40%{transform:translateX(5px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(2px)}
+  }
+  .enemy .name{font-size:1rem; font-weight:600; letter-spacing:.08em; margin-bottom:2px}
+  .enemy .tag{color:var(--muted); font-size:.74rem; letter-spacing:.1em; margin-bottom:10px}
+  .enemy .intent{
+    display:inline-block; margin-top:10px; font-size:.82rem;
+    background:#1b2130; border:1px solid #2b3548; border-radius:8px; padding:5px 10px;
+    color:#cfd6e2;
+  }
+  .enemy .intent b{color:var(--gold)}
+
+  /* ---- 條 ---- */
+  .bar{height:9px; background:#0a0d13; border-radius:6px; overflow:hidden; border:1px solid #1d2432}
+  .bar > i{display:block; height:100%; width:100%; transition:width .38s cubic-bezier(.2,.8,.2,1)}
+  .bar.hp > i{background:linear-gradient(90deg,#8f3a2e,#c0503f)}
+  .bar.ego > i{background:linear-gradient(90deg,#2f5f96,#4a8fd8)}
+  .barRow{display:flex; justify-content:space-between; font-size:.76rem; color:var(--muted); margin:0 0 4px; letter-spacing:.06em}
+  .barRow b{color:var(--text); font-variant-numeric:tabular-nums}
+
+  /* ---- 玩家 ---- */
+  .player{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-bottom:10px}
+  .player .row + .row{margin-top:9px}
+  .player .who{font-size:.78rem; color:var(--muted); letter-spacing:.14em; margin-bottom:8px}
+
+  /* ---- 共鳴 ---- */
+  .res{display:flex; align-items:center; gap:10px; margin-top:12px; font-size:.78rem; color:var(--muted)}
+  .pips{display:flex; gap:6px}
+  .pip{width:13px; height:13px; border-radius:50%; border:1px solid #3a3f4d; background:#0a0d13; transition:all .25s}
+  .pip.on{background:var(--res); border-color:var(--res); box-shadow:0 0 10px rgba(216,169,74,.55)}
+
+  /* ---- 訊息 ---- */
+  .msg{
+    min-height:0; font-size:.86rem; color:#d6dbe5;
+    background:#0f131b; border-left:2px solid var(--gold);
+    padding:9px 13px; border-radius:0 8px 8px 0; margin:0 0 10px;
+    transition:opacity .2s;
+  }
+  .msg .num{color:var(--gold); font-variant-numeric:tabular-nums}
+  .msg .calc{color:var(--muted); font-size:.8rem; display:block; margin-top:3px}
+
+  /* ---- 按鈕 ---- */
+  .actions{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  button{
+    font:inherit; color:var(--text); background:#181e2a; border:1px solid #2a3346;
+    border-radius:11px; padding:10px 12px; text-align:left; cursor:pointer;
+    transition:transform .08s, background .18s, border-color .18s;
+  }
+  button:active:not(:disabled){transform:scale(.975)}
+  button:hover:not(:disabled){background:#1e2534; border-color:#3a465e}
+  button:disabled{opacity:.32; cursor:not-allowed}
+  button .t{display:block; font-weight:600; font-size:.94rem; margin-bottom:2px}
+  button .d{display:block; font-size:.74rem; color:var(--muted); line-height:1.5}
+  button.ult{border-color:#5a4520; background:#1d1810}
+  button.ult:hover:not(:disabled){background:#241d12; border-color:#7a5f2b}
+
+  /* ---- 結局 ---- */
+  .end{text-align:center; padding:26px 18px; border:1px solid var(--line); border-radius:14px; background:var(--panel)}
+  .end h2{margin:0 0 10px; font-size:1.3rem; letter-spacing:.1em}
+  .end p{color:var(--muted); font-size:.9rem; margin:0 0 18px; white-space:pre-line}
+  .end.win h2{color:var(--gold)}
+  .end.lose h2{color:#c07070}
+  .end button{display:inline-block; text-align:center; padding:12px 26px}
+
+  /* ---- 低自我狀態 ---- */
+  body.low .wrap{animation:drift 7s ease-in-out infinite}
+  @keyframes drift{0%,100%{filter:none}50%{filter:hue-rotate(-8deg) contrast(1.04)}}
+
+  /* ---- 設計說明 ---- */
+  details{margin-top:34px; border-top:1px solid var(--line); padding-top:18px}
+  summary{cursor:pointer; color:var(--muted); font-size:.84rem; letter-spacing:.1em; outline:none}
+  details[open] summary{margin-bottom:14px}
+  details p, details li{font-size:.86rem; color:#b8c0ce}
+  details h3{font-size:.9rem; color:var(--gold); letter-spacing:.08em; margin:20px 0 8px}
+  details table{width:100%; border-collapse:collapse; font-size:.82rem; margin-top:8px}
+  details th,details td{border-bottom:1px solid var(--line); padding:7px 6px; text-align:left; vertical-align:top}
+  details th{color:var(--muted); font-weight:600}
+  .foot{margin-top:26px; color:#5c6472; font-size:.76rem; text-align:center}
+  .foot a{color:#7d8798; text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <h1>實驗體21號</h1>
+    <span class="code">RESONANCE / 原型 v0.1</span>
+  </div>
+  <p class="sub">能力越強，自我越薄。</p>
+
+  <div id="stage"></div>
+
+  <details>
+    <summary>▸ 這個原型在證明什麼（設計說明）</summary>
+
+    <p>這不是「把世界觀寫成文字」，是把世界觀寫成<b>一個必須被玩到的規則</b>。
+      核心規則「能力越強、自我越薄」如果只寫在小說裡，玩家不會痛；
+      做成資源交換，玩家每按一次攻擊就會自己感受到。</p>
+
+    <h3>一、核心張力：傷害與自我是同一條資源</h3>
+    <p>共鳴越高，傷害越高；但每次攻擊都在扣自我，自我歸零就同化失敗。
+      玩家會自己發明兩種打法：<b>速攻</b>（疊共鳴、搶在自我耗盡前殺掉）
+      與<b>續戰</b>（用靜心換回合，但敵人也在變強）。兩種都成立，就代表數值有空間。</p>
+
+    <h3>二、數值表（全部可調）</h3>
+    <table>
+      <tr><th>項目</th><th>公式／數值</th></tr>
+      <tr><td>共鳴斬</td><td>傷害 = 12 + 共鳴 × 8　｜　自我 −10　｜　共鳴 +1（上限 5）</td></tr>
+      <tr><td>盧恩爆發</td><td>傷害 = 30 + 共鳴 × 15　｜　自我 −20　｜　共鳴 −1　｜　需共鳴 ≥ 3</td></tr>
+      <tr><td>力場</td><td>本回合受到傷害 ×0.4　｜　自我 −5</td></tr>
+      <tr><td>靜心</td><td>自我 +18　｜　共鳴 −1　｜　無傷害</td></tr>
+      <tr><td>敵方生命</td><td>240</td></tr>
+      <tr><td>敵方傷害</td><td>14 / 8（+ 自我 −4）/ 22 / 回復 15，每輪 +2</td></tr>
+    </table>
+
+    <h3>三、為什麼敵人的意圖要公開</h3>
+    <p>回合制最怕「玩家只能猜」。把敵人下一手直接寫在畫面上，
+      玩家的每一個選擇才有依據——這也讓難度不靠偷襲，而靠資源配置。</p>
+
+    <h3>四、敘事不是裝飾</h3>
+    <p>自我低於 30 時，畫面會開始不穩、訊息文字會變。
+      同一句台詞在高自我與低自我時長得不一樣——
+      這是「人格崩解」在 UI 上的表現，不是另外寫一段小說。</p>
+
+    <h3>五、已知限制</h3>
+    <ul>
+      <li>只有一場戰鬥，沒有成長與存檔。</li>
+      <li>沒有音效與動畫，打擊感靠數字與震動。</li>
+      <li>難度只有一組，尚未做曲線調整。</li>
+      <li>平衡是手算的，還沒有跑過大量模擬。</li>
+    </ul>
+  </details>
+
+  <p class="foot">
+    <a href="./">← 回作品集</a>　·　賴柏勳　·　<a href="mailto:layjack102389@gmail.com">layjack102389@gmail.com</a>
+  </p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= 設定 ================= */
+  var CFG = {
+    playerHp: 110,
+    playerEgo: 100,
+    enemyHp: 240,
+    resMax: 5,
+    lowEgo: 30
+  };
+
+  var ACTIONS = {
+    slash:  { name:"共鳴斬",   desc:"傷害 12 + 共鳴×8　自我 −10　共鳴 +1", ego:10,  res:+1 },
+    ult:    { name:"盧恩爆發", desc:"傷害 30 + 共鳴×20　自我 −20　共鳴 −1（需共鳴 3）", ego:20, res:-1, need:3 },
+    guard:  { name:"力場",     desc:"本回合受到傷害 ×0.4　自我 −5", ego:5,   res:0 },
+    calm:   { name:"靜心",     desc:"自我 +18　共鳴 −1", ego:-18, res:-1 }
+  };
+
+  /* 敵人意圖：每輪循環，每輪傷害 +2 */
+  var PATTERN = [
+    { key:"erode",  name:"侵蝕",   dmg:14, note:"" },
+    { key:"gaze",   name:"凝視",   dmg:8,  egoDrain:4, note:"（自我 −4）" },
+    { key:"break",  name:"崩解",   dmg:22, note:"" },
+    { key:"silence",name:"靜默",   dmg:0,  heal:15, note:"（回復 15）" }
+  ];
+
+  /* 低自我時的台詞變體 */
+  var FLAVOR = {
+    high: [
+      "你聽得見自己的呼吸。規則還在。",
+      "盧恩在皮膚底下發亮，像被壓抑的第二顆心臟。",
+      "你還記得自己的名字。這就夠了。"
+    ],
+    low: [
+      "你剛才想說什麼？……算了。",
+      "聲音從很遠的地方傳來，像是別人的。",
+      "名字的第一個字，你已經想不起來了。",
+      "牆壁在呼吸。你決定不去看。"
+    ]
+  };
+
+  /* ================= 狀態 ================= */
+  var S = null;
+  function reset(){
+    S = {
+      hp: CFG.playerHp, ego: CFG.playerEgo,
+      res: 0, enemyHp: CFG.enemyHp,
+      turn: 1, phase: 0, guard: false,
+      over: false, playerLog: "", enemyLog: ""
+    };
+  }
+
+  /* ================= 工具 ================= */
+  function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+  function pct(a, b){ return Math.max(0, Math.min(100, (a / b) * 100)); }
+  function isLow(){ return S.ego <= CFG.lowEgo; }
+  function intent(){ return PATTERN[S.phase % PATTERN.length]; }
+  function intentDmg(){
+    var i = intent();
+    return i.dmg ? i.dmg + Math.floor(S.phase / PATTERN.length) * 2 : 0;
+  }
+  function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+
+  /* ================= 傷害計算（單一出口，方便之後調） ================= */
+  function slashDamage(res){ return 12 + res * 8; }
+  function ultDamage(res){ return 30 + res * 20; }
+
+  /* ================= 渲染 ================= */
+  var stage = document.getElementById("stage");
+
+  function render(){
+    if (S.over) return;
+    var i = intent();
+    var d = intentDmg();
+
+    stage.innerHTML =
+      '<div class="enemy" id="enemyBox">' +
+        '<div class="name">同化體</div>' +
+        '<div class="tag">THE ASSIMILATED / 無法回頭的那一邊</div>' +
+        '<div class="barRow"><span>生命</span><span><b>' + S.enemyHp + '</b> / ' + CFG.enemyHp + '</span></div>' +
+        '<div class="bar hp"><i style="width:' + pct(S.enemyHp, CFG.enemyHp) + '%"></i></div>' +
+        '<div class="intent">下一手：<b>' + i.name + '</b>' +
+          (d ? '　傷害 ' + d : '') + (i.note || '') +
+        '</div>' +
+      '</div>' +
+
+      '<div class="player">' +
+        '<div class="who">實驗體 21 號</div>' +
+
+        '<div class="row">' +
+          '<div class="barRow"><span>生命</span><span><b>' + S.hp + '</b> / ' + CFG.playerHp + '</span></div>' +
+          '<div class="bar hp"><i style="width:' + pct(S.hp, CFG.playerHp) + '%"></i></div>' +
+        '</div>' +
+
+        '<div class="row">' +
+          '<div class="barRow"><span>自我</span><span><b>' + S.ego + '</b> / ' + CFG.playerEgo + '</span></div>' +
+          '<div class="bar ego"><i style="width:' + pct(S.ego, CFG.playerEgo) + '%"></i></div>' +
+        '</div>' +
+
+        '<div class="res">' +
+          '<span>共鳴</span>' +
+          '<span class="pips">' + pips() + '</span>' +
+          '<span style="margin-left:auto; color:#5c6472">第 ' + S.turn + ' 回合</span>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="msg">' + msgHTML() + '</div>' +
+
+      '<div class="actions">' +
+        btn("slash") + btn("ult") + btn("guard") + btn("calm") +
+      '</div>';
+
+    document.body.classList.toggle("low", isLow());
+
+    // 綁定
+    ["slash","ult","guard","calm"].forEach(function(k){
+      var el = document.getElementById("b-" + k);
+      if (!el) return;
+      el.addEventListener("click", function(){ act(k); });
+    });
+  }
+
+  function pips(){
+    var s = "";
+    for (var n = 0; n < CFG.resMax; n++){
+      s += '<span class="pip' + (n < S.res ? " on" : "") + '"></span>';
+    }
+    return s;
+  }
+
+  function msgHTML(){
+    var out = "";
+    if (S.playerLog) out += '<div>' + S.playerLog + '</div>';
+    if (S.enemyLog) out += '<div style="margin-top:6px; color:#9aa3b2">' + S.enemyLog + '</div>';
+    if (!out) out = pick(isLow() ? FLAVOR.low : FLAVOR.high);
+    return out;
+  }
+
+  function btn(k){
+    var a = ACTIONS[k];
+    var dis = "";
+    if (k === "ult" && S.res < a.need) dis = " disabled";
+    if (k === "calm" && S.ego >= CFG.playerEgo) dis = " disabled";
+    var cls = k === "ult" ? " class=\"ult\"" : "";
+    return '<button id="b-' + k + '"' + cls + dis + '>' +
+             '<span class="t">' + a.name + '</span>' +
+             '<span class="d">' + a.desc + '</span>' +
+           '</button>';
+  }
+
+  /* ================= 行動 ================= */
+  function act(k){
+    if (S.over) return;
+    var a = ACTIONS[k];
+    if (k === "ult" && S.res < a.need) return;
+    if (k === "calm" && S.ego >= CFG.playerEgo) return;
+
+    S.guard = false;
+    var note = "";
+
+    if (k === "slash"){
+      var dmg = slashDamage(S.res);
+      S.enemyHp = Math.max(0, S.enemyHp - dmg);
+      S.res = clamp(S.res + 1, 0, CFG.resMax);
+      S.ego = Math.max(0, S.ego - a.ego);
+      note = '共鳴斬　<span class="num">' + dmg + '</span> 傷害' +
+             '<span class="calc">12 + 共鳴 ' + (S.res - 1) + ' × 8 = ' + dmg + '　｜　自我 −10　｜　共鳴 → ' + S.res + '</span>';
+
+    } else if (k === "ult"){
+      var d2 = ultDamage(S.res);
+      S.enemyHp = Math.max(0, S.enemyHp - d2);
+      S.res = clamp(S.res - 1, 0, CFG.resMax);
+      S.ego = Math.max(0, S.ego - a.ego);
+      note = '盧恩爆發　<span class="num">' + d2 + '</span> 傷害' +
+             '<span class="calc">30 + 共鳴 ' + (S.res + 1) + ' × 20 = ' + d2 + '　｜　自我 −20　｜　共鳴 → ' + S.res + '</span>';
+
+    } else if (k === "guard"){
+      S.guard = true;
+      S.ego = Math.max(0, S.ego - a.ego);
+      note = '力場展開　本回合受到傷害 ×0.4' +
+             '<span class="calc">自我 −5</span>';
+
+    } else if (k === "calm"){
+      S.ego = Math.min(CFG.playerEgo, S.ego + (-a.ego));
+      S.res = clamp(S.res - 1, 0, CFG.resMax);
+      note = '靜心　自我回復 <span class="num">' + (-a.ego) + '</span>' +
+             '<span class="calc">自我 +18　｜　共鳴 → ' + S.res + '</span>';
+    }
+
+    S.playerLog = note;
+    S.enemyLog = "";
+
+    if (S.enemyHp <= 0){ return end(true, "win"); }
+    if (S.ego <= 0){ return end(true, "assimilate"); }
+
+    enemyTurn();
+  }
+
+  function enemyTurn(){
+    var i = intent();
+    var raw = intentDmg();
+    var line = "";
+
+    if (i.heal){
+      S.enemyHp = Math.min(CFG.enemyHp, S.enemyHp + i.heal);
+      line = '同化體「' + i.name + '」　回復 <span class="num">' + i.heal + '</span>' +
+             '<span class="calc">你錯過了一個回合。</span>';
+    } else {
+      var taken = S.guard ? Math.round(raw * 0.4) : raw;
+      S.hp = Math.max(0, S.hp - taken);
+      line = '同化體「' + i.name + '」　你受到 <span class="num">' + taken + '</span> 傷害' +
+             (S.guard ? '<span class="calc">' + raw + ' × 0.4 = ' + taken + '（力場）</span>'
+                      : '<span class="calc">原始傷害 ' + raw + '</span>');
+      if (i.egoDrain){
+        S.ego = Math.max(0, S.ego - i.egoDrain);
+        line += '<span class="calc">凝視：自我 −' + i.egoDrain + '</span>';
+      }
+    }
+
+    S.enemyLog = line;
+    S.phase++;
+    S.turn++;
+
+    if (S.hp <= 0){ return end(true, "dead"); }
+    if (S.ego <= 0){ return end(true, "assimilate"); }
+    render();
+  }
+
+  /* ================= 結局 ================= */
+  function end(_, kind){
+    S.over = true;
+    document.body.classList.remove("low");
+
+    var title, text, cls;
+    if (kind === "win"){
+      cls = "win";
+      title = "共鳴終止";
+      text = "同化體停下來的瞬間，你聽見自己的名字。\n\n" +
+             "你贏了，但共鳴沒有消失——它只是暫時安靜。\n" +
+             "下一次張開眼睛時，你還記得多少？";
+    } else if (kind === "assimilate"){
+      cls = "lose";
+      title = "同化";
+      text = "自我歸零的那一刻，你終於聽懂了牆壁在說什麼。\n\n" +
+             "能力沒有背叛你。是你把自己交出去的。";
+    } else {
+      cls = "lose";
+      title = "崩解";
+      text = "身體先一步放棄了。\n\n" +
+             "共鳴還在你體內亮著，沒有人能關掉它。";
+    }
+
+    stage.innerHTML =
+      '<div class="end ' + cls + '">' +
+        '<h2>' + title + '</h2>' +
+        '<p>' + text + '</p>' +
+        '<button id="again">再試一次</button>' +
+      '</div>';
+
+    document.getElementById("again").addEventListener("click", function(){
+      reset(); render();
+    });
+  }
+
+  /* ================= 啟動 ================= */
+  reset();
+  render();
+})();
+</script>
+</body>
+</html>
