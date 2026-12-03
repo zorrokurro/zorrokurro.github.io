@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>實驗體21號：共鳴｜可玩原型 v0.3</title>
+<title>實驗體21號：共鳴｜可玩原型 v0.3.1</title>
 <meta name="description" content="《實驗體21號》可玩原型：三場戰鬥、分支選擇、能力越強自我越薄的回合制戰鬥。">
 <style>
   :root{
@@ -86,11 +86,15 @@
   button:disabled{opacity:.32; cursor:not-allowed}
   button .t{display:block; font-weight:600; font-size:.94rem; margin-bottom:2px}
   button .d{display:block; font-size:.73rem; color:var(--muted); line-height:1.5}
+  button .d .c{display:block; color:#6f7889; font-size:.98em}
   button.ult{border-color:#5a4520; background:#1d1810}
   button.ult:hover:not(:disabled){background:#241d12; border-color:#7a5f2b}
 
   .branch h2{font-size:1.1rem; letter-spacing:.06em; margin:6px 0 6px}
-  .branch .quote{color:var(--muted); font-size:.86rem; margin-bottom:16px; white-space:pre-line}
+  .branch .quote{color:var(--muted); font-size:.86rem; margin-bottom:12px; white-space:pre-line}
+  .branchState{display:flex; flex-direction:column; gap:2px; font-size:.8rem; color:var(--muted);
+    background:#0f131b; border-radius:8px; padding:8px 12px; margin-bottom:14px}
+  .branchState b{color:var(--text); font-variant-numeric:tabular-nums}
   .choice{
     display:block; width:100%; text-align:left; margin-bottom:10px;
     border:1px solid #2a3346; background:#151a24; padding:14px 16px; border-radius:12px;
@@ -103,6 +107,8 @@
   .center{text-align:center; padding:28px 18px; border:1px solid var(--line); border-radius:14px; background:var(--panel)}
   .center h2{margin:0 0 10px; font-size:1.28rem; letter-spacing:.08em}
   .center p{color:var(--muted); font-size:.88rem; margin:0 0 18px; white-space:pre-line; text-align:left}
+  .center .lead{color:#c6cdd9; font-size:.9rem; margin-bottom:22px}
+  .contNote{font-size:.76rem; color:#5f6878; margin:-4px 0 14px; text-align:center; letter-spacing:.02em}
   .center.win h2{color:var(--gold)}
   .center.lose h2{color:#c07070}
   .center .btn{
@@ -127,6 +133,11 @@
   details th,details td{border-bottom:1px solid var(--line); padding:6px 6px; text-align:left; vertical-align:top}
   details th{color:var(--muted); font-weight:600}
   details code{background:#0a0d13; padding:1px 5px; border-radius:4px; font-size:.92em}
+  @media (max-width:480px){
+    details table{font-size:.76rem}
+    details th,details td{padding:6px 4px}
+    details th:first-child,details td:first-child{white-space:nowrap; padding-right:10px}
+  }
   .foot{margin-top:24px; color:#5c6472; font-size:.75rem; text-align:center}
   .foot a{color:#7d8798; text-decoration:none}
 </style>
@@ -136,7 +147,7 @@
 
   <div class="top">
     <h1>實驗體21號</h1>
-    <span class="code">RESONANCE / v0.3</span>
+    <span class="code">RESONANCE / v0.3.1</span>
   </div>
   <p class="sub">能力越強，自我越薄。</p>
 
@@ -179,7 +190,7 @@
       給它 10 點反擊之後，力場變成「用節奏換生存」而不是「放棄一回合」。</p>
 
     <h3>五、平衡怎麼調的</h3>
-    <p>把同一套公式抽出來跑 800 次自動對戰，測五種打法：</p>
+    <p>把同一套公式抽出來跑 <b>800 次自動對戰</b>，測五種打法：</p>
     <table>
       <tr><th>打法</th><th>通關率</th><th>死因</th></tr>
       <tr><td>只會砍</td><td>0%</td><td>第 3 戰自我歸零</td></tr>
@@ -188,15 +199,29 @@
       <tr><td>亂按</td><td>0%</td><td>各戰都有</td></tr>
       <tr><td>擋大招＋抓時機爆發＋低自我靜心</td><td><b>100%</b></td><td>—（20 回合）</td></tr>
     </table>
-    <p>刻意做成「只有四種行動都用對才過」。這是設計目標，不是意外：
-      回合制遊戲的樂趣來自「我知道我為什麼輸」，而不是「我不知道發生什麼事」。</p>
 
-    <h3>六、已知限制</h3>
+    <h3>六、手動玩過之後，我改了什麼</h3>
+    <p>這份說明不是憑程式碼寫的，是自己從頭玩了三輪之後改的。實際碰到的問題：</p>
+    <ul>
+      <li><b>贏在「自我 0」看起來像 bug。</b>最後一擊若把自我燒到 0，因為先判定敵人死亡，仍然算贏。
+        現在結算畫面會明講「你是在自我歸零前先打死它的」，分支畫面也會提醒，不再讓玩家以為程式壞了。</li>
+      <li><b>分支強度比預期高。</b>實測發現「記住自己的名字＋留在外面」（自我上限 100、力場不耗自我）
+        可以走出一條<b>安全路線</b>：只要擋好崩解、自我低於 24 就靜心，也能 100% 通關。
+        所以這款其實有兩條路——爆發（銳化＋湧動，20 回合）與安全（餘燼＋壁壘，25 回合以上）。</li>
+      <li><b>分支畫面看不到自己的狀態。</b>選升級時不知道現在剩多少血、補完會剩多少，只能猜。
+        現在分支頁直接列出「現在／選完」兩行數值。</li>
+      <li><b>力場寫「自我 −0」。</b>拿到壁壘之後力場不耗自我，但按鈕照公式印出 −0，看起來像沒寫完。</li>
+      <li><b>反噬的傷害顯示少算一輪。</b>敵人第二輪之後每招 +1 傷害，但反噬的預告只顯示原始值，
+        跟其他招式顯示總傷害不一致。</li>
+    </ul>
+
+    <h3>七、已知限制</h3>
     <ul>
       <li>三場戰鬥，沒有隨機事件、沒有裝備與 Build 池。</li>
       <li>沒有音效與動畫，打擊感靠數字與震動。</li>
-      <li>敵人是固定循環，不是 AI；重玩會記得順序。</li>
-      <li>平衡是「單一最佳解」而非「多條可行路線」，這點下一版要改。</li>
+      <li>敵人是固定循環，不是 AI；重玩會背得出順序。</li>
+      <li>兩條路線的長度差很多（20 回合 vs 25 回合以上），安全路線偏拖，難度曲線還沒對齊。</li>
+      <li>分支目前只調數值，還沒做到「改變打法」（例如解鎖第五個行動）。</li>
     </ul>
   </details>
 
@@ -442,7 +467,8 @@
       if (d > 0) t += "　傷害 " + d;
     } else {
       if (p.reflect){
-        t += "　傷害 " + (p.dmg + S.enrage) + " + 共鳴×" + p.reflect;
+        var flat = p.dmg + Math.floor(S.phase / enemy().pattern.length) * enemy().scale + S.enrage;
+        t += "　傷害 " + flat + " + 共鳴×" + p.reflect;
         t += '　<span style="color:#8d97a8">（共鳴越高越痛）</span>';
       } else {
         t += "　傷害 " + d;
@@ -455,7 +481,6 @@
 
   function renderBattle(){
     var e = enemy();
-    var slashDesc = "傷害 " + (12 + (S.ups.sharpen ? 4 : 0)) + " + 共鳴×8　自我 −" + CFG.slashEgo;
 
     root.innerHTML =
       stageBar() +
@@ -487,10 +512,15 @@
       '<div class="msg">' + msgHTML() + '</div>' +
 
       '<div class="actions">' +
-        btn("slash", "共鳴斬", slashDesc, false) +
-        btn("ult", "盧恩爆發", "傷害 30 + 共鳴×24　自我 −" + CFG.ultEgo + "（需共鳴 3）", S.res < 3) +
-        btn("guard", "力場", "受傷 ×" + guardMul() + "、反擊 10　自我 −" + guardCost(), false) +
-        btn("calm", "靜心", "自我 +" + calmHeal() + "　共鳴 −1　敵人 +" + CFG.enrageStep + " 傷害", S.ego >= maxEgo()) +
+        btn("slash", "共鳴斬", "傷害 " + (12 + (S.ups.sharpen ? 4 : 0)) + " + 共鳴×8", "自我 −" + CFG.slashEgo, false) +
+        btn("ult", "盧恩爆發", "傷害 30 + 共鳴×24", "自我 −" + CFG.ultEgo + "｜需共鳴 3", S.res < 3) +
+        btn("guard", "力場", "受傷 ×" + guardMul() + "、反擊 10",
+            guardCost() ? "自我 −" + guardCost() : "不耗自我", false) +
+        btn("calm", "靜心",
+            (S.ego >= maxEgo()) ? "自我已滿" : "自我 +" + calmHeal(),
+            (S.ego >= maxEgo()) ? "現在按等於白送敵方增傷"
+                                : "共鳴 −1｜敵人 +" + CFG.enrageStep + " 傷害",
+          S.ego >= maxEgo()) +
       '</div>';
 
     document.body.classList.toggle("low", isLow());
@@ -501,11 +531,11 @@
     });
   }
 
-  function btn(k, title, desc, disabled){
+  function btn(k, title, desc, cost, disabled){
     var cls = k === "ult" ? " class=\"ult\"" : "";
     return '<button id="b-' + k + '"' + cls + (disabled ? " disabled" : "") + '>' +
              '<span class="t">' + title + '</span>' +
-             '<span class="d">' + desc + '</span>' +
+             '<span class="d">' + desc + '<span class="c">' + cost + '</span></span>' +
            '</button>';
   }
 
@@ -605,9 +635,17 @@
 
   /* ================= 分支畫面 ================= */
   function renderBranch(){
-    var html = '<div class="branch">' +
+    var afterHp = Math.min(CFG.maxHp, S.hp + CFG.betweenHp);
+    var html = stageBar() +
+      '<div class="branch">' +
       '<h2>第 ' + (S.stage + 1) + ' 戰結束</h2>' +
-      '<p class="quote">' + S.branchQuote + '</p>';
+      '<p class="quote">' + S.branchQuote + '</p>' +
+      '<div class="branchState">' +
+        '<span>現在　生命 <b>' + S.hp + '</b>／' + CFG.maxHp +
+              '　自我 <b>' + S.ego + '</b>／' + maxEgo() + '</span>' +
+        '<span>選完　生命 <b>' + afterHp + '</b>／' + CFG.maxHp +
+              '　自我 <b>' + maxEgo() + '</b>／' + maxEgo() + '</span>' +
+      '</div>';
 
     S.branchOptions.forEach(function(o){
       html += '<button class="choice" data-id="' + o.id + '">' +
@@ -618,7 +656,11 @@
     });
 
     html += '<p class="foot" style="text-align:left; margin-top:14px">' +
-            '選完會補回生命 ' + CFG.betweenHp + '、自我回滿，接著進下一場。</p></div>';
+            '選完會補回生命 ' + CFG.betweenHp + '、自我回滿，接著進下一場。</p>' +
+            (S.ego <= 0
+              ? '<p class="foot" style="text-align:left; color:#c08a5a">你是在自我歸零前先打死它的——這一場算贏，但別把這件事當成常態。</p>'
+              : '') +
+            '</div>';
 
     root.innerHTML = html;
 
@@ -651,6 +693,7 @@
     bumpBest(best() + 1);
     showEnd(true, "共鳴終止",
       "同化體停下來的瞬間，你聽見自己的名字。\n\n" +
+      (S.ego <= 0 ? "你是把自己燒到見底才停住它的。自我歸零那一步，你比它快了一拍。\n\n" : "") +
       "你贏了，但共鳴沒有消失——它只是暫時安靜。\n" +
       "下一次張開眼睛時，你還記得多少？");
   }
@@ -669,7 +712,7 @@
         '<h2>' + title + '</h2>' +
         '<p>' + text + '</p>' +
         '<div class="recap">' +
-          '<div>走到：<b>第 ' + (S.stage + 1) + " / " + ENEMIES.length + ' 戰</b>（' + enemy().name + '）</div>' +
+          '<div>' + (win ? "打完：<b>3 / 3 戰</b>" : "走到：<b>第 " + (S.stage + 1) + " / " + ENEMIES.length + ' 戰</b>（' + enemy().name + '）') + '</div>' +
           '<div>這一路的選擇：<b>' + picks + '</b></div>' +
           '<div>通關次數：<b>' + best() + '</b></div>' +
         '</div>' +
@@ -686,11 +729,13 @@
     var s = load();
     root.innerHTML =
       '<div class="center">' +
-        '<h2>實驗體 21 號</h2>' +
-        '<p>三場戰鬥。每一次變強，都在拿走一點你自己。\n\n' +
+        '<p class="lead">三場戰鬥。每一次變強，都在拿走一點你自己。\n\n' +
         '共鳴疊得越高，傷害越大；自我歸零，你就變成它。\n' +
         '敵人的下一手會直接寫在畫面上——難度不是偷襲，是資源配置。</p>' +
-        (s ? '<button class="btn primary" id="cont">繼續上次（第 ' + (s.stage + 1) + ' 戰）</button>' : "") +
+        (s ? '<button class="btn primary" id="cont">繼續上次（第 ' + (s.stage + 1) + ' 戰）</button>' +
+             '<div class="contNote">生命 ' + s.hp + '／' + CFG.maxHp + '・自我 ' + s.ego + '／' +
+             (CFG.egoMax + (s.ups && s.ups.ember ? 20 : 0)) + '・從離開處接續</div>'
+           : "") +
         '<button class="btn' + (s ? "" : " primary") + '" id="fresh">開始新的一輪</button>' +
         '<div class="recap"><div>通關次數：<b>' + best() + '</b></div></div>' +
       '</div>';
@@ -709,12 +754,8 @@
 
   /* ================= 啟動 ================= */
   var saved = load();
-  if (saved){
-    S = saved;
-    renderTitle();
-  } else {
-    newRun();
-  }
+  if (saved) S = saved;
+  renderTitle();
 })();
 </script>
 </body>
