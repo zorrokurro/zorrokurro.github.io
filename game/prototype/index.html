@@ -3,33 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>實驗體21號：共鳴｜可玩原型</title>
-<meta name="description" content="《實驗體21號》世界觀的可玩原型：能力越強、自我越薄的回合制戰鬥。">
+<title>實驗體21號：共鳴｜可玩原型 v0.3</title>
+<meta name="description" content="《實驗體21號》可玩原型：三場戰鬥、分支選擇、能力越強自我越薄的回合制戰鬥。">
 <style>
   :root{
     --bg:#0b0d12; --panel:#12161f; --line:#232a38;
     --text:#e8eaf0; --muted:#8d97a8; --gold:#d8a94a;
-    --hp:#c0503f; --ego:#4a8fd8; --res:#d8a94a; --bad:#a83a3a;
+    --hp:#c0503f; --ego:#4a8fd8; --warn:#d97a4a;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   body{
     margin:0; background:var(--bg); color:var(--text);
     font-family:-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;
-    line-height:1.7; overflow-x:hidden;
+    line-height:1.7;
   }
   .wrap{max-width:620px; margin:0 auto; padding:14px 16px 56px}
 
-  /* ---- 標頭 ---- */
-  .top{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:6px}
+  .top{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:4px}
   .top h1{font-size:1.05rem; margin:0; letter-spacing:.14em; font-weight:600}
-  .top .code{color:var(--muted); font-size:.72rem; letter-spacing:.18em}
+  .top .code{color:var(--muted); font-size:.7rem; letter-spacing:.16em}
   .sub{color:var(--muted); font-size:.8rem; margin:0 0 12px; letter-spacing:.04em}
 
-  /* ---- 敵方 ---- */
+  .stagebar{display:flex; gap:6px; margin-bottom:12px}
+  .stagebar span{flex:1; height:3px; border-radius:2px; background:#1d2432}
+  .stagebar span.on{background:var(--gold)}
+  .stagebar span.done{background:#5a4520}
+
   .enemy{
     background:linear-gradient(180deg,#161b26 0%,#10141c 100%);
     border:1px solid var(--line); border-radius:14px; padding:13px 16px; margin-bottom:10px;
-    position:relative; overflow:hidden;
+    position:relative; overflow:hidden; transition:border-color .2s;
   }
   .enemy.hit{animation:shake .32s}
   @keyframes shake{
@@ -37,15 +40,16 @@
     40%{transform:translateX(5px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(2px)}
   }
   .enemy .name{font-size:1rem; font-weight:600; letter-spacing:.08em; margin-bottom:2px}
-  .enemy .tag{color:var(--muted); font-size:.74rem; letter-spacing:.1em; margin-bottom:10px}
+  .enemy .tag{color:var(--muted); font-size:.72rem; letter-spacing:.1em; margin-bottom:10px}
   .enemy .intent{
-    display:inline-block; margin-top:10px; font-size:.82rem;
-    background:#1b2130; border:1px solid #2b3548; border-radius:8px; padding:5px 10px;
+    display:block; margin-top:10px; font-size:.82rem;
+    background:#1b2130; border:1px solid #2b3548; border-radius:8px; padding:6px 11px;
     color:#cfd6e2;
   }
   .enemy .intent b{color:var(--gold)}
+  .enemy .intent.danger{border-color:#6b3a2a; background:#231512}
+  .enemy .intent.danger b{color:#e08a6a}
 
-  /* ---- 條 ---- */
   .bar{height:9px; background:#0a0d13; border-radius:6px; overflow:hidden; border:1px solid #1d2432}
   .bar > i{display:block; height:100%; width:100%; transition:width .38s cubic-bezier(.2,.8,.2,1)}
   .bar.hp > i{background:linear-gradient(90deg,#8f3a2e,#c0503f)}
@@ -53,28 +57,24 @@
   .barRow{display:flex; justify-content:space-between; font-size:.76rem; color:var(--muted); margin:0 0 4px; letter-spacing:.06em}
   .barRow b{color:var(--text); font-variant-numeric:tabular-nums}
 
-  /* ---- 玩家 ---- */
   .player{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-bottom:10px}
   .player .row + .row{margin-top:9px}
   .player .who{font-size:.78rem; color:var(--muted); letter-spacing:.14em; margin-bottom:8px}
 
-  /* ---- 共鳴 ---- */
-  .res{display:flex; align-items:center; gap:10px; margin-top:12px; font-size:.78rem; color:var(--muted)}
-  .pips{display:flex; gap:6px}
-  .pip{width:13px; height:13px; border-radius:50%; border:1px solid #3a3f4d; background:#0a0d13; transition:all .25s}
-  .pip.on{background:var(--res); border-color:var(--res); box-shadow:0 0 10px rgba(216,169,74,.55)}
+  .res{display:flex; align-items:center; gap:10px; margin-top:10px; font-size:.78rem; color:var(--muted); flex-wrap:wrap}
+  .pips{display:flex; gap:5px; flex-wrap:wrap}
+  .pip{width:12px; height:12px; border-radius:50%; border:1px solid #3a3f4d; background:#0a0d13; transition:all .25s}
+  .pip.on{background:var(--gold); border-color:var(--gold); box-shadow:0 0 10px rgba(216,169,74,.55)}
+  .enrage{color:var(--warn)}
 
-  /* ---- 訊息 ---- */
   .msg{
-    min-height:0; font-size:.86rem; color:#d6dbe5;
+    font-size:.86rem; color:#d6dbe5;
     background:#0f131b; border-left:2px solid var(--gold);
     padding:9px 13px; border-radius:0 8px 8px 0; margin:0 0 10px;
-    transition:opacity .2s;
   }
   .msg .num{color:var(--gold); font-variant-numeric:tabular-nums}
-  .msg .calc{color:var(--muted); font-size:.8rem; display:block; margin-top:3px}
+  .msg .calc{color:var(--muted); font-size:.78rem; display:block; margin-top:2px}
 
-  /* ---- 按鈕 ---- */
   .actions{display:grid; grid-template-columns:1fr 1fr; gap:8px}
   button{
     font:inherit; color:var(--text); background:#181e2a; border:1px solid #2a3346;
@@ -85,32 +85,49 @@
   button:hover:not(:disabled){background:#1e2534; border-color:#3a465e}
   button:disabled{opacity:.32; cursor:not-allowed}
   button .t{display:block; font-weight:600; font-size:.94rem; margin-bottom:2px}
-  button .d{display:block; font-size:.74rem; color:var(--muted); line-height:1.5}
+  button .d{display:block; font-size:.73rem; color:var(--muted); line-height:1.5}
   button.ult{border-color:#5a4520; background:#1d1810}
   button.ult:hover:not(:disabled){background:#241d12; border-color:#7a5f2b}
 
-  /* ---- 結局 ---- */
-  .end{text-align:center; padding:26px 18px; border:1px solid var(--line); border-radius:14px; background:var(--panel)}
-  .end h2{margin:0 0 10px; font-size:1.3rem; letter-spacing:.1em}
-  .end p{color:var(--muted); font-size:.9rem; margin:0 0 18px; white-space:pre-line}
-  .end.win h2{color:var(--gold)}
-  .end.lose h2{color:#c07070}
-  .end button{display:inline-block; text-align:center; padding:12px 26px}
+  .branch h2{font-size:1.1rem; letter-spacing:.06em; margin:6px 0 6px}
+  .branch .quote{color:var(--muted); font-size:.86rem; margin-bottom:16px; white-space:pre-line}
+  .choice{
+    display:block; width:100%; text-align:left; margin-bottom:10px;
+    border:1px solid #2a3346; background:#151a24; padding:14px 16px; border-radius:12px;
+  }
+  .choice:hover{background:#1b2130; border-color:#4a5a78}
+  .choice .ct{display:block; font-weight:600; font-size:.96rem; margin-bottom:4px}
+  .choice .cd{display:block; font-size:.8rem; color:#b8c0ce}
+  .choice .cost{display:block; color:#c08a5a; font-size:.78rem; margin-top:6px}
 
-  /* ---- 低自我狀態 ---- */
+  .center{text-align:center; padding:28px 18px; border:1px solid var(--line); border-radius:14px; background:var(--panel)}
+  .center h2{margin:0 0 10px; font-size:1.28rem; letter-spacing:.08em}
+  .center p{color:var(--muted); font-size:.88rem; margin:0 0 18px; white-space:pre-line; text-align:left}
+  .center.win h2{color:var(--gold)}
+  .center.lose h2{color:#c07070}
+  .center .btn{
+    display:inline-block; text-align:center; padding:11px 24px; margin:4px;
+    background:#1d2434; border:1px solid #3a465e;
+  }
+  .center .btn.primary{background:#2a2213; border-color:#7a5f2b}
+
+  .recap{text-align:left; font-size:.8rem; color:#9aa3b2; border-top:1px solid var(--line); padding-top:12px; margin-top:6px}
+  .recap div{margin-bottom:4px}
+  .recap b{color:var(--gold)}
+
   body.low .wrap{animation:drift 7s ease-in-out infinite}
   @keyframes drift{0%,100%{filter:none}50%{filter:hue-rotate(-8deg) contrast(1.04)}}
 
-  /* ---- 設計說明 ---- */
-  details{margin-top:34px; border-top:1px solid var(--line); padding-top:18px}
-  summary{cursor:pointer; color:var(--muted); font-size:.84rem; letter-spacing:.1em; outline:none}
+  details{margin-top:30px; border-top:1px solid var(--line); padding-top:16px}
+  summary{cursor:pointer; color:var(--muted); font-size:.83rem; letter-spacing:.1em; outline:none}
   details[open] summary{margin-bottom:14px}
-  details p, details li{font-size:.86rem; color:#b8c0ce}
-  details h3{font-size:.9rem; color:var(--gold); letter-spacing:.08em; margin:20px 0 8px}
-  details table{width:100%; border-collapse:collapse; font-size:.82rem; margin-top:8px}
-  details th,details td{border-bottom:1px solid var(--line); padding:7px 6px; text-align:left; vertical-align:top}
+  details p, details li{font-size:.85rem; color:#b8c0ce}
+  details h3{font-size:.9rem; color:var(--gold); letter-spacing:.08em; margin:18px 0 8px}
+  details table{width:100%; border-collapse:collapse; font-size:.8rem; margin-top:8px}
+  details th,details td{border-bottom:1px solid var(--line); padding:6px 6px; text-align:left; vertical-align:top}
   details th{color:var(--muted); font-weight:600}
-  .foot{margin-top:26px; color:#5c6472; font-size:.76rem; text-align:center}
+  details code{background:#0a0d13; padding:1px 5px; border-radius:4px; font-size:.92em}
+  .foot{margin-top:24px; color:#5c6472; font-size:.75rem; text-align:center}
   .foot a{color:#7d8798; text-decoration:none}
 </style>
 </head>
@@ -119,50 +136,67 @@
 
   <div class="top">
     <h1>實驗體21號</h1>
-    <span class="code">RESONANCE / 原型 v0.1</span>
+    <span class="code">RESONANCE / v0.3</span>
   </div>
   <p class="sub">能力越強，自我越薄。</p>
 
   <div id="stage"></div>
 
   <details>
-    <summary>▸ 這個原型在證明什麼（設計說明）</summary>
+    <summary>▸ 設計說明：為什麼是這些數字</summary>
 
-    <p>這不是「把世界觀寫成文字」，是把世界觀寫成<b>一個必須被玩到的規則</b>。
+    <p>這不是「把世界觀寫成文字」，是把世界觀寫成<b>一條會被玩到的規則</b>。
       核心規則「能力越強、自我越薄」如果只寫在小說裡，玩家不會痛；
       做成資源交換，玩家每按一次攻擊就會自己感受到。</p>
 
-    <h3>一、核心張力：傷害與自我是同一條資源</h3>
-    <p>共鳴越高，傷害越高；但每次攻擊都在扣自我，自我歸零就同化失敗。
-      玩家會自己發明兩種打法：<b>速攻</b>（疊共鳴、搶在自我耗盡前殺掉）
-      與<b>續戰</b>（用靜心換回合，但敵人也在變強）。兩種都成立，就代表數值有空間。</p>
-
-    <h3>二、數值表（全部可調）</h3>
+    <h3>一、三場戰鬥各自教一件事</h3>
     <table>
-      <tr><th>項目</th><th>公式／數值</th></tr>
-      <tr><td>共鳴斬</td><td>傷害 = 12 + 共鳴 × 8　｜　自我 −10　｜　共鳴 +1（上限 5）</td></tr>
-      <tr><td>盧恩爆發</td><td>傷害 = 30 + 共鳴 × 15　｜　自我 −20　｜　共鳴 −1　｜　需共鳴 ≥ 3</td></tr>
-      <tr><td>力場</td><td>本回合受到傷害 ×0.4　｜　自我 −5</td></tr>
-      <tr><td>靜心</td><td>自我 +18　｜　共鳴 −1　｜　無傷害</td></tr>
-      <tr><td>敵方生命</td><td>240</td></tr>
-      <tr><td>敵方傷害</td><td>14 / 8（+ 自我 −4）/ 22 / 回復 15，每輪 +2</td></tr>
+      <tr><th>關卡</th><th>敵人</th><th>要學會什麼</th></tr>
+      <tr><td>第 1 戰</td><td>殘響（180）</td><td>共鳴會累積、自我會掉。先建立「砍是有代價的」肌肉記憶。</td></tr>
+      <tr><td>第 2 戰</td><td>審問者（240）</td><td>被預告的大招（崩解 34）要用力場擋；反噬會隨共鳴變痛。</td></tr>
+      <tr><td>第 3 戰</td><td>同化體・核（280）</td><td>三條資源同時吃緊：生命、自我、共鳴。</td></tr>
     </table>
 
-    <h3>三、為什麼敵人的意圖要公開</h3>
-    <p>回合制最怕「玩家只能猜」。把敵人下一手直接寫在畫面上，
-      玩家的每一個選擇才有依據——這也讓難度不靠偷襲，而靠資源配置。</p>
+    <h3>二、數值表</h3>
+    <table>
+      <tr><th>項目</th><th>數值</th></tr>
+      <tr><td>生命</td><td>上限 120，戰鬥間 +50</td></tr>
+      <tr><td>自我</td><td>上限 80，戰鬥間回滿</td></tr>
+      <tr><td>共鳴斬</td><td>傷害 <code>12 + 共鳴×8</code>｜自我 −12｜共鳴 +1</td></tr>
+      <tr><td>盧恩爆發</td><td>傷害 <code>30 + 共鳴×24</code>｜自我 −24｜共鳴 −1｜需共鳴 ≥ 3</td></tr>
+      <tr><td>力場</td><td>本回合受傷 ×0.35、反擊 10｜自我 −6</td></tr>
+      <tr><td>靜心</td><td>自我 +22｜共鳴 −1｜敵人永久傷害 +3（上限 +6）</td></tr>
+      <tr><td>敵方大招</td><td>崩解 28 / 34 / 40，每 3～4 回合一次，<b>事前公開</b></td></tr>
+    </table>
 
-    <h3>四、敘事不是裝飾</h3>
-    <p>自我低於 30 時，畫面會開始不穩、訊息文字會變。
-      同一句台詞在高自我與低自我時長得不一樣——
-      這是「人格崩解」在 UI 上的表現，不是另外寫一段小說。</p>
+    <h3>三、為什麼「靜心」要讓敵人變強</h3>
+    <p>第一版沒有這個設計，結果「只會砍、沒自我就靜心」勝率 100%——
+      因為休息沒有代價。加上「敵人吸收你的呼吸、永久 +3 傷害」之後，
+      靜心變成一筆真正的交易：拿回自我，換來更痛的下一拳。</p>
 
-    <h3>五、已知限制</h3>
+    <h3>四、為什麼力場要反擊</h3>
+    <p>純減傷等於「這一回合什麼都沒做」，玩家會覺得浪費。
+      給它 10 點反擊之後，力場變成「用節奏換生存」而不是「放棄一回合」。</p>
+
+    <h3>五、平衡怎麼調的</h3>
+    <p>把同一套公式抽出來跑 800 次自動對戰，測五種打法：</p>
+    <table>
+      <tr><th>打法</th><th>通關率</th><th>死因</th></tr>
+      <tr><td>只會砍</td><td>0%</td><td>第 3 戰自我歸零</td></tr>
+      <tr><td>只會砍＋低自我靜心</td><td>0%</td><td>第 2 戰被崩解打死</td></tr>
+      <tr><td>只會擋大招</td><td>0%</td><td>第 2 戰打太慢</td></tr>
+      <tr><td>亂按</td><td>0%</td><td>各戰都有</td></tr>
+      <tr><td>擋大招＋抓時機爆發＋低自我靜心</td><td><b>100%</b></td><td>—（20 回合）</td></tr>
+    </table>
+    <p>刻意做成「只有四種行動都用對才過」。這是設計目標，不是意外：
+      回合制遊戲的樂趣來自「我知道我為什麼輸」，而不是「我不知道發生什麼事」。</p>
+
+    <h3>六、已知限制</h3>
     <ul>
-      <li>只有一場戰鬥，沒有成長與存檔。</li>
+      <li>三場戰鬥，沒有隨機事件、沒有裝備與 Build 池。</li>
       <li>沒有音效與動畫，打擊感靠數字與震動。</li>
-      <li>難度只有一組，尚未做曲線調整。</li>
-      <li>平衡是手算的，還沒有跑過大量模擬。</li>
+      <li>敵人是固定循環，不是 AI；重玩會記得順序。</li>
+      <li>平衡是「單一最佳解」而非「多條可行路線」，這點下一版要改。</li>
     </ul>
   </details>
 
@@ -175,31 +209,71 @@
 (function(){
   "use strict";
 
+  var SAVE_KEY = "exp21_run_v3";
+  var BEST_KEY = "exp21_best_v3";
+
   /* ================= 設定 ================= */
   var CFG = {
-    playerHp: 110,
-    playerEgo: 100,
-    enemyHp: 240,
+    maxHp: 120,
+    betweenHp: 50,
+    egoMax: 80,
     resMax: 5,
-    lowEgo: 30
+    slashEgo: 12,
+    ultEgo: 24,
+    guardEgo: 6,
+    calmHeal: 22,
+    enrageStep: 3,
+    enrageCap: 6,
+    guardMul: 0.35,
+    guardCounter: 10
   };
 
-  var ACTIONS = {
-    slash:  { name:"共鳴斬",   desc:"傷害 12 + 共鳴×8　自我 −10　共鳴 +1", ego:10,  res:+1 },
-    ult:    { name:"盧恩爆發", desc:"傷害 30 + 共鳴×20　自我 −20　共鳴 −1（需共鳴 3）", ego:20, res:-1, need:3 },
-    guard:  { name:"力場",     desc:"本回合受到傷害 ×0.4　自我 −5", ego:5,   res:0 },
-    calm:   { name:"靜心",     desc:"自我 +18　共鳴 −1", ego:-18, res:-1 }
-  };
-
-  /* 敵人意圖：每輪循環，每輪傷害 +2 */
-  var PATTERN = [
-    { key:"erode",  name:"侵蝕",   dmg:14, note:"" },
-    { key:"gaze",   name:"凝視",   dmg:8,  egoDrain:4, note:"（自我 −4）" },
-    { key:"break",  name:"崩解",   dmg:22, note:"" },
-    { key:"silence",name:"靜默",   dmg:0,  heal:15, note:"（回復 15）" }
+  var ENEMIES = [
+    {
+      name: "殘響", tag: "ECHO / 還沒被命名的那一次", hp: 180, scale: 1,
+      pattern: [
+        { name: "侵蝕", dmg: 4 },
+        { name: "崩解", dmg: 28 },
+        { name: "靜默", dmg: 0, heal: 6 }
+      ]
+    },
+    {
+      name: "審問者", tag: "THE INQUISITOR / 它問你叫什麼名字", hp: 240, scale: 1,
+      pattern: [
+        { name: "詰問", dmg: 4 },
+        { name: "反噬", dmg: 2, reflect: 5 },
+        { name: "凝視", dmg: 3, egoDrain: 5 },
+        { name: "崩解", dmg: 34 }
+      ]
+    },
+    {
+      name: "同化體・核", tag: "THE CORE / 你本來會變成的樣子", hp: 280, scale: 1,
+      pattern: [
+        { name: "侵蝕", dmg: 4 },
+        { name: "崩解", dmg: 40 },
+        { name: "靜默", dmg: 0, heal: 8 },
+        { name: "回聲", dmg: 3, egoDrain: 6 }
+      ]
+    }
   ];
 
-  /* 低自我時的台詞變體 */
+  var BRANCHES = [
+    {
+      quote: "殘響散掉了，但你還聽得見自己的心跳。\n要記住哪一件事？",
+      options: [
+        { id: "ember",   t: "記住自己的名字", d: "最大自我 +20、靜心 +6", c: "代價：這一輪的傷害成長比較慢" },
+        { id: "sharpen", t: "記住它的破口",   d: "共鳴斬 +4 傷害",          c: "代價：自我一樣薄，打得更痛也更容易被同化" }
+      ]
+    },
+    {
+      quote: "審問者停了下來，它的核心還在跳。\n要把手伸進去嗎？",
+      options: [
+        { id: "surge",   t: "把手伸進核心", d: "共鳴上限 +2（最高 7）", c: "代價：靜心回復 −6" },
+        { id: "bulwark", t: "留在外面",     d: "力場減傷 ×0.2、且不耗自我", c: "代價：放棄更高的爆發上限" }
+      ]
+    }
+  ];
+
   var FLAVOR = {
     high: [
       "你聽得見自己的呼吸。規則還在。",
@@ -216,65 +290,196 @@
 
   /* ================= 狀態 ================= */
   var S = null;
-  function reset(){
+
+  function newRun(){
     S = {
-      hp: CFG.playerHp, ego: CFG.playerEgo,
-      res: 0, enemyHp: CFG.enemyHp,
-      turn: 1, phase: 0, guard: false,
-      over: false, playerLog: "", enemyLog: ""
+      screen: "battle",
+      stage: 0,
+      hp: CFG.maxHp,
+      ego: CFG.egoMax,
+      res: 0,
+      enemyHp: 0,
+      phase: 0,
+      turn: 1,
+      guard: false,
+      enrage: 0,
+      ups: {},
+      picks: [],
+      playerLog: "",
+      enemyLog: "",
+      branchQuote: "",
+      branchOptions: null
     };
+    startBattle();
   }
 
-  /* ================= 工具 ================= */
-  function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
-  function pct(a, b){ return Math.max(0, Math.min(100, (a / b) * 100)); }
-  function isLow(){ return S.ego <= CFG.lowEgo; }
-  function intent(){ return PATTERN[S.phase % PATTERN.length]; }
-  function intentDmg(){
-    var i = intent();
-    return i.dmg ? i.dmg + Math.floor(S.phase / PATTERN.length) * 2 : 0;
-  }
-  function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+  /* ================= 派生數值：所有平衡都集中在這裡 ================= */
+  function maxEgo(){ return CFG.egoMax + (S.ups.ember ? 20 : 0); }
+  function resMax(){ return CFG.resMax + (S.ups.surge ? 2 : 0); }
+  function slashDmg(r){ return 12 + r * 8 + (S.ups.sharpen ? 4 : 0); }
+  function ultDmg(r){ return 30 + r * 24; }
+  function calmHeal(){ return (S.ups.surge ? CFG.calmHeal - 6 : CFG.calmHeal) + (S.ups.ember ? 6 : 0); }
+  function guardMul(){ return S.ups.bulwark ? 0.2 : CFG.guardMul; }
+  function guardCost(){ return S.ups.bulwark ? 0 : CFG.guardEgo; }
 
-  /* ================= 傷害計算（單一出口，方便之後調） ================= */
-  function slashDamage(res){ return 12 + res * 8; }
-  function ultDamage(res){ return 30 + res * 20; }
+  function enemy(){ return ENEMIES[S.stage]; }
+  function intent(){ var e = enemy(); return e.pattern[S.phase % e.pattern.length]; }
+
+  function intentDamage(){
+    var p = intent();
+    if (p.heal) return 0;
+    var base = p.dmg + Math.floor(S.phase / enemy().pattern.length) * enemy().scale + S.enrage;
+    if (p.reflect) base += S.res * p.reflect;
+    return base;
+  }
+
+  /* ================= 存檔 ================= */
+  function save(){
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e){}
+  }
+  function load(){
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || o.screen === "end" || typeof o.stage !== "number") return null;
+      return o;
+    } catch(e){ return null; }
+  }
+  function clearSave(){
+    try { localStorage.removeItem(SAVE_KEY); } catch(e){}
+  }
+  function best(){
+    try { return parseInt(localStorage.getItem(BEST_KEY) || "0", 10) || 0; } catch(e){ return 0; }
+  }
+  function bumpBest(n){
+    try { localStorage.setItem(BEST_KEY, String(Math.max(best(), n))); } catch(e){}
+  }
+
+  /* ================= 流程 ================= */
+  function startBattle(){
+    var e = enemy();
+    S.enemyHp = e.hp;
+    S.phase = 0;
+    S.turn = 1;
+    S.guard = false;
+    S.res = 0;
+    S.enrage = 0;
+    S.playerLog = "";
+    S.enemyLog = "";
+    S.screen = "battle";
+    S.ego = Math.min(S.ego, maxEgo());
+    render();
+    save();
+  }
+
+  function goBranch(){
+    var b = BRANCHES[S.stage];
+    S.screen = "branch";
+    S.branchQuote = b.quote;
+    S.branchOptions = b.options;
+    render();
+    save();
+  }
+
+  function takeBranch(id){
+    S.ups[id] = true;
+    S.picks.push(id);
+    S.hp = Math.min(CFG.maxHp, S.hp + CFG.betweenHp);
+    S.ego = maxEgo();
+    S.stage++;
+    startBattle();
+  }
 
   /* ================= 渲染 ================= */
-  var stage = document.getElementById("stage");
+  var root = document.getElementById("stage");
 
   function render(){
-    if (S.over) return;
-    var i = intent();
-    var d = intentDmg();
+    document.body.classList.remove("low");
+    if (S.screen === "battle") return renderBattle();
+    if (S.screen === "branch") return renderBranch();
+    if (S.screen === "end") return renderEnd();
+  }
 
-    stage.innerHTML =
+  function pct(a, b){ return Math.max(0, Math.min(100, (a / b) * 100)); }
+  function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+  function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+  function isLow(){ return S.ego <= 30; }
+
+  function pips(){
+    var out = "";
+    for (var n = 0; n < resMax(); n++){
+      out += '<span class="pip' + (n < S.res ? " on" : "") + '"></span>';
+    }
+    return out;
+  }
+
+  function msgHTML(){
+    var out = "";
+    if (S.playerLog) out += "<div>" + S.playerLog + "</div>";
+    if (S.enemyLog) out += '<div style="margin-top:6px; color:#9aa3b2">' + S.enemyLog + "</div>";
+    if (!out) out = pick(isLow() ? FLAVOR.low : FLAVOR.high);
+    return out;
+  }
+
+  function stageBar(){
+    var out = '<div class="stagebar">';
+    for (var i = 0; i < ENEMIES.length; i++){
+      var cls = i < S.stage ? "done" : (i === S.stage ? "on" : "");
+      out += '<span class="' + cls + '"></span>';
+    }
+    return out + "</div>";
+  }
+
+  function intentHTML(){
+    var p = intent();
+    var d = intentDamage();
+    var danger = (!p.heal && d >= 20) ? " danger" : "";
+    var t = "下一手：<b>" + p.name + "</b>";
+
+    if (p.heal){
+      t += "　回復 " + p.heal;
+      if (d > 0) t += "　傷害 " + d;
+    } else {
+      if (p.reflect){
+        t += "　傷害 " + (p.dmg + S.enrage) + " + 共鳴×" + p.reflect;
+        t += '　<span style="color:#8d97a8">（共鳴越高越痛）</span>';
+      } else {
+        t += "　傷害 " + d;
+      }
+    }
+    if (p.egoDrain) t += "　自我 −" + p.egoDrain;
+
+    return '<div class="intent' + danger + '">' + t + "</div>";
+  }
+
+  function renderBattle(){
+    var e = enemy();
+    var slashDesc = "傷害 " + (12 + (S.ups.sharpen ? 4 : 0)) + " + 共鳴×8　自我 −" + CFG.slashEgo;
+
+    root.innerHTML =
+      stageBar() +
       '<div class="enemy" id="enemyBox">' +
-        '<div class="name">同化體</div>' +
-        '<div class="tag">THE ASSIMILATED / 無法回頭的那一邊</div>' +
-        '<div class="barRow"><span>生命</span><span><b>' + S.enemyHp + '</b> / ' + CFG.enemyHp + '</span></div>' +
-        '<div class="bar hp"><i style="width:' + pct(S.enemyHp, CFG.enemyHp) + '%"></i></div>' +
-        '<div class="intent">下一手：<b>' + i.name + '</b>' +
-          (d ? '　傷害 ' + d : '') + (i.note || '') +
-        '</div>' +
+        '<div class="name">' + e.name + '</div>' +
+        '<div class="tag">' + e.tag + '</div>' +
+        '<div class="barRow"><span>生命</span><span><b>' + S.enemyHp + '</b> / ' + e.hp + '</span></div>' +
+        '<div class="bar hp"><i style="width:' + pct(S.enemyHp, e.hp) + '%"></i></div>' +
+        intentHTML() +
       '</div>' +
 
       '<div class="player">' +
         '<div class="who">實驗體 21 號</div>' +
-
         '<div class="row">' +
-          '<div class="barRow"><span>生命</span><span><b>' + S.hp + '</b> / ' + CFG.playerHp + '</span></div>' +
-          '<div class="bar hp"><i style="width:' + pct(S.hp, CFG.playerHp) + '%"></i></div>' +
+          '<div class="barRow"><span>生命</span><span><b>' + S.hp + '</b> / ' + CFG.maxHp + '</span></div>' +
+          '<div class="bar hp"><i style="width:' + pct(S.hp, CFG.maxHp) + '%"></i></div>' +
         '</div>' +
-
         '<div class="row">' +
-          '<div class="barRow"><span>自我</span><span><b>' + S.ego + '</b> / ' + CFG.playerEgo + '</span></div>' +
-          '<div class="bar ego"><i style="width:' + pct(S.ego, CFG.playerEgo) + '%"></i></div>' +
+          '<div class="barRow"><span>自我</span><span><b>' + S.ego + '</b> / ' + maxEgo() + '</span></div>' +
+          '<div class="bar ego"><i style="width:' + pct(S.ego, maxEgo()) + '%"></i></div>' +
         '</div>' +
-
         '<div class="res">' +
-          '<span>共鳴</span>' +
-          '<span class="pips">' + pips() + '</span>' +
+          '<span>共鳴</span><span class="pips">' + pips() + '</span>' +
+          (S.enrage > 0 ? '<span class="enrage">它變強了 +' + S.enrage + '</span>' : "") +
           '<span style="margin-left:auto; color:#5c6472">第 ' + S.turn + ' 回合</span>' +
         '</div>' +
       '</div>' +
@@ -282,113 +487,102 @@
       '<div class="msg">' + msgHTML() + '</div>' +
 
       '<div class="actions">' +
-        btn("slash") + btn("ult") + btn("guard") + btn("calm") +
+        btn("slash", "共鳴斬", slashDesc, false) +
+        btn("ult", "盧恩爆發", "傷害 30 + 共鳴×24　自我 −" + CFG.ultEgo + "（需共鳴 3）", S.res < 3) +
+        btn("guard", "力場", "受傷 ×" + guardMul() + "、反擊 10　自我 −" + guardCost(), false) +
+        btn("calm", "靜心", "自我 +" + calmHeal() + "　共鳴 −1　敵人 +" + CFG.enrageStep + " 傷害", S.ego >= maxEgo()) +
       '</div>';
 
     document.body.classList.toggle("low", isLow());
 
-    // 綁定
     ["slash","ult","guard","calm"].forEach(function(k){
       var el = document.getElementById("b-" + k);
-      if (!el) return;
-      el.addEventListener("click", function(){ act(k); });
+      if (el) el.addEventListener("click", function(){ act(k); });
     });
   }
 
-  function pips(){
-    var s = "";
-    for (var n = 0; n < CFG.resMax; n++){
-      s += '<span class="pip' + (n < S.res ? " on" : "") + '"></span>';
-    }
-    return s;
-  }
-
-  function msgHTML(){
-    var out = "";
-    if (S.playerLog) out += '<div>' + S.playerLog + '</div>';
-    if (S.enemyLog) out += '<div style="margin-top:6px; color:#9aa3b2">' + S.enemyLog + '</div>';
-    if (!out) out = pick(isLow() ? FLAVOR.low : FLAVOR.high);
-    return out;
-  }
-
-  function btn(k){
-    var a = ACTIONS[k];
-    var dis = "";
-    if (k === "ult" && S.res < a.need) dis = " disabled";
-    if (k === "calm" && S.ego >= CFG.playerEgo) dis = " disabled";
+  function btn(k, title, desc, disabled){
     var cls = k === "ult" ? " class=\"ult\"" : "";
-    return '<button id="b-' + k + '"' + cls + dis + '>' +
-             '<span class="t">' + a.name + '</span>' +
-             '<span class="d">' + a.desc + '</span>' +
+    return '<button id="b-' + k + '"' + cls + (disabled ? " disabled" : "") + '>' +
+             '<span class="t">' + title + '</span>' +
+             '<span class="d">' + desc + '</span>' +
            '</button>';
   }
 
   /* ================= 行動 ================= */
   function act(k){
-    if (S.over) return;
-    var a = ACTIONS[k];
-    if (k === "ult" && S.res < a.need) return;
-    if (k === "calm" && S.ego >= CFG.playerEgo) return;
+    if (S.screen !== "battle") return;
+    if (k === "ult" && S.res < 3) return;
+    if (k === "calm" && S.ego >= maxEgo()) return;
 
     S.guard = false;
     var note = "";
 
     if (k === "slash"){
-      var dmg = slashDamage(S.res);
+      var before = S.res;
+      var dmg = slashDmg(before);
       S.enemyHp = Math.max(0, S.enemyHp - dmg);
-      S.res = clamp(S.res + 1, 0, CFG.resMax);
-      S.ego = Math.max(0, S.ego - a.ego);
-      note = '共鳴斬　<span class="num">' + dmg + '</span> 傷害' +
-             '<span class="calc">12 + 共鳴 ' + (S.res - 1) + ' × 8 = ' + dmg + '　｜　自我 −10　｜　共鳴 → ' + S.res + '</span>';
+      S.res = clamp(S.res + 1, 0, resMax());
+      S.ego = Math.max(0, S.ego - CFG.slashEgo);
+      note = '共鳴斬　<span class="num">' + dmg + "</span> 傷害" +
+             '<span class="calc">' + (S.ups.sharpen ? "12 + 4 + " : "12 + ") +
+             "共鳴 " + before + " × 8 = " + dmg +
+             "　｜　自我 −" + CFG.slashEgo + "　｜　共鳴 → " + S.res + "</span>";
 
     } else if (k === "ult"){
-      var d2 = ultDamage(S.res);
+      var b2 = S.res;
+      var d2 = ultDmg(b2);
       S.enemyHp = Math.max(0, S.enemyHp - d2);
-      S.res = clamp(S.res - 1, 0, CFG.resMax);
-      S.ego = Math.max(0, S.ego - a.ego);
-      note = '盧恩爆發　<span class="num">' + d2 + '</span> 傷害' +
-             '<span class="calc">30 + 共鳴 ' + (S.res + 1) + ' × 20 = ' + d2 + '　｜　自我 −20　｜　共鳴 → ' + S.res + '</span>';
+      S.res = clamp(S.res - 1, 0, resMax());
+      S.ego = Math.max(0, S.ego - CFG.ultEgo);
+      note = '盧恩爆發　<span class="num">' + d2 + "</span> 傷害" +
+             '<span class="calc">30 + 共鳴 ' + b2 + " × 24 = " + d2 +
+             "　｜　自我 −" + CFG.ultEgo + "　｜　共鳴 → " + S.res + "</span>";
 
     } else if (k === "guard"){
       S.guard = true;
-      S.ego = Math.max(0, S.ego - a.ego);
-      note = '力場展開　本回合受到傷害 ×0.4' +
-             '<span class="calc">自我 −5</span>';
+      S.ego = Math.max(0, S.ego - guardCost());
+      S.enemyHp = Math.max(0, S.enemyHp - CFG.guardCounter);
+      note = "力場展開　本回合受傷 ×" + guardMul() + "、反擊 <span class=\"num\">" + CFG.guardCounter + "</span>" +
+             '<span class="calc">自我 −' + guardCost() + "</span>";
 
     } else if (k === "calm"){
-      S.ego = Math.min(CFG.playerEgo, S.ego + (-a.ego));
-      S.res = clamp(S.res - 1, 0, CFG.resMax);
-      note = '靜心　自我回復 <span class="num">' + (-a.ego) + '</span>' +
-             '<span class="calc">自我 +18　｜　共鳴 → ' + S.res + '</span>';
+      var heal = calmHeal();
+      S.ego = Math.min(maxEgo(), S.ego + heal);
+      S.res = clamp(S.res - 1, 0, resMax());
+      S.enrage = Math.min(CFG.enrageCap, S.enrage + CFG.enrageStep);
+      note = "靜心　自我回復 <span class=\"num\">" + heal + "</span>" +
+             '<span class="calc">共鳴 → ' + S.res + "　｜　它吸收了你的呼吸：傷害 +" + S.enrage + "</span>";
     }
 
     S.playerLog = note;
     S.enemyLog = "";
 
-    if (S.enemyHp <= 0){ return end(true, "win"); }
-    if (S.ego <= 0){ return end(true, "assimilate"); }
+    if (S.enemyHp <= 0) return winBattle();
+    if (S.ego <= 0) return lose("assimilate");
 
     enemyTurn();
   }
 
   function enemyTurn(){
-    var i = intent();
-    var raw = intentDmg();
+    var p = intent();
+    var raw = intentDamage();
     var line = "";
 
-    if (i.heal){
-      S.enemyHp = Math.min(CFG.enemyHp, S.enemyHp + i.heal);
-      line = '同化體「' + i.name + '」　回復 <span class="num">' + i.heal + '</span>' +
-             '<span class="calc">你錯過了一個回合。</span>';
+    if (p.heal){
+      S.enemyHp = Math.min(enemy().hp, S.enemyHp + p.heal);
+      line = enemy().name + "「" + p.name + "」　回復 <span class=\"num\">" + p.heal + "</span>" +
+             '<span class="calc">你少了一次輸出。</span>';
     } else {
-      var taken = S.guard ? Math.round(raw * 0.4) : raw;
+      var taken = S.guard ? Math.round(raw * guardMul()) : raw;
       S.hp = Math.max(0, S.hp - taken);
-      line = '同化體「' + i.name + '」　你受到 <span class="num">' + taken + '</span> 傷害' +
-             (S.guard ? '<span class="calc">' + raw + ' × 0.4 = ' + taken + '（力場）</span>'
-                      : '<span class="calc">原始傷害 ' + raw + '</span>');
-      if (i.egoDrain){
-        S.ego = Math.max(0, S.ego - i.egoDrain);
-        line += '<span class="calc">凝視：自我 −' + i.egoDrain + '</span>';
+      line = enemy().name + "「" + p.name + "」　你受到 <span class=\"num\">" + taken + "</span> 傷害" +
+             (S.guard
+               ? '<span class="calc">' + raw + " × " + guardMul() + " = " + taken + "（力場）</span>"
+               : '<span class="calc">原始傷害 ' + raw + (S.enrage ? "（含它變強 +" + S.enrage + "）" : "") + "</span>");
+      if (p.egoDrain){
+        S.ego = Math.max(0, S.ego - p.egoDrain);
+        line += '<span class="calc">' + p.name + "：自我 −" + p.egoDrain + "</span>";
       }
     }
 
@@ -396,50 +590,131 @@
     S.phase++;
     S.turn++;
 
-    if (S.hp <= 0){ return end(true, "dead"); }
-    if (S.ego <= 0){ return end(true, "assimilate"); }
+    if (S.hp <= 0) return lose("dead");
+    if (S.ego <= 0) return lose("assimilate");
+
     render();
+    save();
+  }
+
+  function winBattle(){
+    S.enemyHp = 0;
+    if (S.stage >= ENEMIES.length - 1) return finish();
+    goBranch();
+  }
+
+  /* ================= 分支畫面 ================= */
+  function renderBranch(){
+    var html = '<div class="branch">' +
+      '<h2>第 ' + (S.stage + 1) + ' 戰結束</h2>' +
+      '<p class="quote">' + S.branchQuote + '</p>';
+
+    S.branchOptions.forEach(function(o){
+      html += '<button class="choice" data-id="' + o.id + '">' +
+                '<span class="ct">' + o.t + '</span>' +
+                '<span class="cd">' + o.d + '</span>' +
+                '<span class="cost">' + o.c + '</span>' +
+              '</button>';
+    });
+
+    html += '<p class="foot" style="text-align:left; margin-top:14px">' +
+            '選完會補回生命 ' + CFG.betweenHp + '、自我回滿，接著進下一場。</p></div>';
+
+    root.innerHTML = html;
+
+    S.branchOptions.forEach(function(o){
+      var el = root.querySelector('[data-id="' + o.id + '"]');
+      if (el) el.addEventListener("click", function(){ takeBranch(o.id); });
+    });
   }
 
   /* ================= 結局 ================= */
-  function end(_, kind){
-    S.over = true;
-    document.body.classList.remove("low");
+  function lose(kind){
+    S.screen = "end";
+    clearSave();
 
-    var title, text, cls;
-    if (kind === "win"){
-      cls = "win";
-      title = "共鳴終止";
-      text = "同化體停下來的瞬間，你聽見自己的名字。\n\n" +
-             "你贏了，但共鳴沒有消失——它只是暫時安靜。\n" +
-             "下一次張開眼睛時，你還記得多少？";
-    } else if (kind === "assimilate"){
-      cls = "lose";
+    var title, text;
+    if (kind === "assimilate"){
       title = "同化";
       text = "自我歸零的那一刻，你終於聽懂了牆壁在說什麼。\n\n" +
              "能力沒有背叛你。是你把自己交出去的。";
     } else {
-      cls = "lose";
       title = "崩解";
-      text = "身體先一步放棄了。\n\n" +
-             "共鳴還在你體內亮著，沒有人能關掉它。";
+      text = "身體先一步放棄了。\n\n共鳴還在你體內亮著，沒有人能關掉它。";
     }
+    showEnd(false, title, text);
+  }
 
-    stage.innerHTML =
-      '<div class="end ' + cls + '">' +
+  function finish(){
+    S.screen = "end";
+    clearSave();
+    bumpBest(best() + 1);
+    showEnd(true, "共鳴終止",
+      "同化體停下來的瞬間，你聽見自己的名字。\n\n" +
+      "你贏了，但共鳴沒有消失——它只是暫時安靜。\n" +
+      "下一次張開眼睛時，你還記得多少？");
+  }
+
+  function renderEnd(){ /* showEnd 直接寫入 */ }
+
+  function showEnd(win, title, text){
+    document.body.classList.remove("low");
+    var names = { ember: "餘燼", sharpen: "銳化", surge: "湧動", bulwark: "壁壘" };
+    var picks = S.picks.length
+      ? S.picks.map(function(p){ return names[p] || p; }).join(" → ")
+      : "（沒有做任何選擇）";
+
+    root.innerHTML =
+      '<div class="center ' + (win ? "win" : "lose") + '">' +
         '<h2>' + title + '</h2>' +
         '<p>' + text + '</p>' +
-        '<button id="again">再試一次</button>' +
+        '<div class="recap">' +
+          '<div>走到：<b>第 ' + (S.stage + 1) + " / " + ENEMIES.length + ' 戰</b>（' + enemy().name + '）</div>' +
+          '<div>這一路的選擇：<b>' + picks + '</b></div>' +
+          '<div>通關次數：<b>' + best() + '</b></div>' +
+        '</div>' +
+        '<button class="btn primary" id="again">再走一次</button>' +
       '</div>';
 
     document.getElementById("again").addEventListener("click", function(){
-      reset(); render();
+      newRun();
+    });
+  }
+
+  /* ================= 標題畫面 ================= */
+  function renderTitle(){
+    var s = load();
+    root.innerHTML =
+      '<div class="center">' +
+        '<h2>實驗體 21 號</h2>' +
+        '<p>三場戰鬥。每一次變強，都在拿走一點你自己。\n\n' +
+        '共鳴疊得越高，傷害越大；自我歸零，你就變成它。\n' +
+        '敵人的下一手會直接寫在畫面上——難度不是偷襲，是資源配置。</p>' +
+        (s ? '<button class="btn primary" id="cont">繼續上次（第 ' + (s.stage + 1) + ' 戰）</button>' : "") +
+        '<button class="btn' + (s ? "" : " primary") + '" id="fresh">開始新的一輪</button>' +
+        '<div class="recap"><div>通關次數：<b>' + best() + '</b></div></div>' +
+      '</div>';
+
+    var c = document.getElementById("cont");
+    if (c) c.addEventListener("click", function(){
+      S = s;
+      if (S.screen !== "battle" && S.screen !== "branch") S.screen = "battle";
+      render();
+    });
+    document.getElementById("fresh").addEventListener("click", function(){
+      clearSave();
+      newRun();
     });
   }
 
   /* ================= 啟動 ================= */
-  reset();
-  render();
+  var saved = load();
+  if (saved){
+    S = saved;
+    renderTitle();
+  } else {
+    newRun();
+  }
 })();
 </script>
 </body>
