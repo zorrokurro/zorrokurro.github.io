@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380">
+  <defs>
+    <radialGradient id="room" cx=".58" cy=".45" r=".65">
+      <stop stop-color="#285664"/>
+      <stop offset=".53" stop-color="#122832"/>
+      <stop offset="1" stop-color="#080d16"/>
+    </radialGradient>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#153540"/>
+      <stop offset="1" stop-color="#0b1724"/>
+    </linearGradient>
+    <radialGradient id="iris">
+      <stop stop-color="#e4ffff"/>
+      <stop offset=".25" stop-color="#9ee9dc"/>
+      <stop offset="1" stop-color="#285364"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#room)" d="M0 0h960v380H0z"/>
+  <g fill="#0d1822" stroke="#28434e" stroke-width="2">
+    <path d="M0 0h190l115 99v151L156 380H0Z"/>
+    <path d="M960 0H890L796 99v151l111 130h53Z"/>
+    <path d="M0 380l305-130h491l164 130Z" fill="#101e29"/>
+    <path d="M0 380l372-130m489 130L738 250M125 325h766M235 281h600"/>
+  </g>
+  <g fill="none" stroke="#64848d" opacity=".55">
+    <path d="M32 20h131l104 93v104l-105 68H32ZM73 49h70l93 78v70l-93 52H73Z"/>
+    <path d="M918 28h-18l-72 91v116l72 82h18Z"/>
+  </g>
+  <g stroke="#e9a16a" stroke-width="3" opacity=".82">
+    <path d="M87 100h63m-63 10h42M859 126h31m-22 10h22M278 259h35m477 0h24"/>
+  </g>
+  <g transform="translate(557 157)">
+    <circle r="150" fill="#12242e" stroke="#3a6470" stroke-width="3"/>
+    <circle r="138" fill="none" stroke="#5e9d9f" stroke-width="7" stroke-dasharray="143 30 64 48" opacity=".65"/>
+    <circle r="120" fill="url(#glass)" stroke="#76bac0" stroke-width="2"/>
+    <circle r="102" fill="none" stroke="#72d9d3" stroke-dasharray="3 7" opacity=".55"/>
+    <path d="M-103 0Q0-101 103 0 0 101-103 0Z" fill="#133743" stroke="#8bd9d4" stroke-width="3"/>
+    <circle r="45" fill="url(#iris)" stroke="#c4f5ec" stroke-width="2"/>
+    <path d="M0-30Q22 0 0 30-22 0 0-30Z" fill="#133340"/>
+    <path d="M-149 0h36m226 0h36M0-149v35m0 228v35" stroke="#77d8d1" opacity=".5"/>
+  </g>
+  <path d="m557 257 19 2 23 33-15 13-9-13 3 35 12 53h-27l-9-40-10 40h-25l13-58 2-31-13 16-14-13 24-34 15-3Z" fill="#080e18" stroke="#799698" stroke-width="2"/>
+  <path d="M539 237q0-17 16-17t16 17q0 15-9 22h-15q-8-7-8-22Z" fill="#080e18" stroke="#799698" stroke-width="2"/>
+</svg>
