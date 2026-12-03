@@ -2,8 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>實驗體21號：共鳴｜可玩原型 v0.4.1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>實驗體21號：共鳴｜網頁 Demo v0.5</title>
 <meta name="description" content="《實驗體21號》可玩原型：三場戰鬥、分支選擇、能力越強自我越薄的回合制戰鬥。">
 <style>
   :root{
@@ -165,17 +165,71 @@
   .enemy{--signal:#77d8d1; border-top:2px solid var(--signal)}
   .enemy.stage-2{--signal:#b6a4fd}
   .enemy.stage-3{--signal:#f5a875}
-  .enemy-head{display:grid; grid-template-columns:minmax(0,1fr) 120px; gap:12px; align-items:center}
-  .enemy .name{font-size:1.3rem}
+  .enemy-head{
+    display:flex; flex-direction:column; justify-content:flex-end; min-height:169px;
+    position:relative; isolation:isolate; overflow:hidden; margin:-13px -16px 10px;
+    padding:14px 16px; background:#101e29;
+  }
+  .enemy-head::after{
+    content:""; position:absolute; inset:0; z-index:-1;
+    background:linear-gradient(90deg,#10141cf2,transparent 88%),linear-gradient(0deg,#141923 0%,transparent 63%);
+  }
+  .enemy .name{font-size:clamp(1.35rem,4vw,1.8rem); line-height:1.25}
+  .enemy .tag{margin-bottom:0; color:#bdc7d8}
+  .enemy .eyebrow{color:var(--signal)}
+  .arena-art{position:absolute; z-index:-2; inset:0; width:100%; height:100%; color:var(--signal)}
+  .arena-art .light{mix-blend-mode:screen}
+  .arena-art .spark{animation:signal-pulse 3.8s ease-in-out infinite alternate}
+  @keyframes signal-pulse{from{opacity:.45}to{opacity:1}}
   .enemy-art{display:block; width:100%; height:100px; color:var(--signal)}
   .enemy-art use{filter:drop-shadow(0 0 6px currentColor)}
-  .player{border-top:2px solid var(--ego)}
+  .player{
+    border-top:2px solid var(--ego); position:relative; overflow:hidden; isolation:isolate;
+    background:radial-gradient(ellipse at 85% 90%,#1b3146,transparent 72%),var(--panel);
+  }
+  @media (min-width:621px){
+    .player::after{
+      content:""; position:absolute; inset:48% 0 0; z-index:-1;
+      background:
+        radial-gradient(circle at 75% 65%,transparent 33px,#7ba5ca38 34px,transparent 35px,
+          transparent 51px,#7ba5ca24 52px,transparent 53px),
+        repeating-linear-gradient(0deg,transparent 0 13px,#7ba5ca15 13px 14px),
+        repeating-linear-gradient(90deg,transparent 0 13px,#7ba5ca15 13px 14px);
+      mask-image:linear-gradient(transparent,#000);
+    }
+  }
   .battle-top{display:grid; grid-template-columns:1.15fr 1fr; gap:10px}
   .actions button{min-height:68px; border-left:3px solid var(--action-color,#8ba0b4)}
   #b-slash{--action-color:#77d8d1}
   #b-ult,.actions .spec{--action-color:var(--gold)}
   #b-guard{--action-color:#82aaff}
   #b-calm{--action-color:#c1aaff}
+  .icon{
+    display:inline-block; width:1.15em; height:1.15em; flex:none;
+    fill:none; stroke:currentColor; stroke-width:1.7;
+    stroke-linecap:round; stroke-linejoin:round; vertical-align:-.2em;
+  }
+  .icon-label{display:inline-flex; align-items:center; gap:.4em}
+  .health-label .icon{color:#f28f81}
+  .ego-label .icon{color:#82b8ff}
+  .res-label .icon{color:#e9c277}
+  .intent .icon{color:var(--gold)}
+  .intent.danger .icon{color:#ff9c7d}
+  .actions button,.branchChoices .choice{display:flex; align-items:flex-start; gap:10px; min-width:0}
+  .icon-tile{
+    width:34px; height:34px; display:grid; place-items:center; flex:none;
+    color:var(--action-color,#91c5d1); border:1px solid currentColor; border-radius:8px;
+    background:#10151e;
+  }
+  .icon-tile .icon{width:21px; height:21px}
+  .action-copy{min-width:0}
+  .actions button:disabled .icon-tile{color:#8795a9}
+  .branchChoices .choice:nth-child(2){--action-color:var(--gold)}
+  @media (max-width:480px){
+    .actions button{gap:7px; padding-inline:8px}
+    .actions .icon-tile{width:27px; height:27px; border-radius:6px}
+    .actions .icon-tile .icon{width:17px; height:17px}
+  }
   .actions button:disabled{opacity:1; border-left-color:#414a5b; background:#141821}
   .actions button:disabled .t{color:#a0a8b7}
   button .d .c{color:#a6b2c5}
@@ -186,7 +240,20 @@
   .chapter-entry{margin:0; color:#d6e4e9; border-left:2px solid #77d8d1; padding-left:10px}
   .end-epilogue{padding:12px 14px; border:1px solid var(--line); border-radius:8px; background:#101721}
   .end-epilogue .eyebrow{display:block; margin-bottom:4px}
+  .game-tools{display:flex; justify-content:flex-end; flex-wrap:wrap; gap:6px; margin-bottom:10px}
+  .game-tools button{padding:5px 10px; min-height:36px; font-size:.75rem; color:#c4d4e5}
+  .game-tools button[hidden]{display:none}
+  .demo-drawer{max-width:520px; margin:14px auto 0; padding:10px 12px; border:1px solid var(--line);
+    border-radius:10px; background:#101721; text-align:left}
+  .demo-drawer summary{color:#d0dceb; letter-spacing:.04em}
+  .demo-drawer ol{margin:0; padding-left:1.35rem}
+  .route-list{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:0; padding:0; list-style:none}
+  .route-list li{padding:6px 8px; border:1px solid var(--line); border-radius:6px; color:var(--muted)}
+  .route-list .complete{color:#a4e1d6; border-color:#406963}
   .turn-label{margin-left:auto; color:var(--muted); font-variant-numeric:tabular-nums}
+  .opening{border:1px solid #735d36; border-radius:8px; padding:6px 10px; margin-bottom:8px;
+    background:#262016; color:#f3d49a; font-size:.79rem}
+  .adaptive{display:block; color:#d0adef; font-size:.75rem; margin-top:4px}
   .ego-warning{color:#ffbd9d; font-weight:600}
   body.low .bar.ego > i{background:linear-gradient(90deg,#a84f55,#e48977)}
   .player.hit{animation:impact .32s ease-out}
@@ -216,7 +283,7 @@
   :is(button,summary,a):focus-visible{outline:2px solid #9be8e5; outline-offset:3px}
   @media (max-width:620px){
     .battle-top{display:block}
-    .enemy-head{grid-template-columns:minmax(0,1fr) 78px; gap:8px}
+    .enemy-head{min-height:146px}
     .enemy-art{height:68px}
     .player{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:12px}
     .player .who,.player .res{grid-column:1 / -1}
@@ -228,13 +295,73 @@
     .branchChoices{grid-template-columns:1fr}
   }
   @media (prefers-reduced-motion:reduce){
-    .enemy.hit,.player.hit,body.low .wrap{animation:none}
+    .enemy.hit,.player.hit,.arena-art .spark,body.low .wrap{animation:none}
     .bar > i,button,.pip{transition:none}
   }
 </style>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="icon-slash" viewBox="0 0 24 24"><path d="m4 20 5-5m-2-3 5 5m-3-2L18 4l3-1-1 4-9 9"/></symbol>
+  <symbol id="icon-ult" viewBox="0 0 24 24"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z"/><path d="m5 5 2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+  <symbol id="icon-guard" viewBox="0 0 24 24"><path d="M12 22c6-3 8-7 8-15l-8-4-8 4c0 8 2 12 8 15Z"/><path d="M12 7v10M8.5 12h7"/></symbol>
+  <symbol id="icon-calm" viewBox="0 0 24 24"><path d="M12 11c3-1 4-4 2-6-2-2-5 0-5 2m3 4H4m8 4h5c3 0 4 2 3 4-1 2-4 1-4 0M4 15h4m-2-4V8"/></symbol>
+  <symbol id="icon-fracture" viewBox="0 0 24 24"><path d="m12 2 8 5v10l-8 5-8-5V7Z"/><path d="m13 3-4 8 5 1-3 9"/></symbol>
+  <symbol id="icon-call" viewBox="0 0 24 24"><path d="M4 4h16v12h-8l-5 4v-4H4Z"/><path d="M8 10h2l2-3 2 6 2-3h1"/></symbol>
+  <symbol id="icon-overload" viewBox="0 0 24 24"><path d="m13 2-8 12h6l-1 8 9-12h-6l2-8Z"/></symbol>
+  <symbol id="icon-echo" viewBox="0 0 24 24"><path d="M12 3 4 7c0 7 2 12 8 15 6-3 8-8 8-15Z"/><path d="M15 8h-3a3 3 0 0 0 0 6h3m-2-2 2 2-2 2"/></symbol>
+  <symbol id="icon-health" viewBox="0 0 24 24"><path d="M12 21 4 13a5 5 0 0 1 8-6 5 5 0 0 1 8 6Z"/><path d="M5 12h4l2-3 2 6 2-3h4"/></symbol>
+  <symbol id="icon-ego" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3"/></symbol>
+  <symbol id="icon-resonance" viewBox="0 0 24 24"><path d="M2 12h4l3-7 4 14 3-7h6"/></symbol>
+  <symbol id="icon-danger" viewBox="0 0 24 24"><path d="M12 3 2 21h20Z"/><path d="M12 9v5m0 3v.2"/></symbol>
+  <symbol id="icon-aim" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="icon-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></symbol>
+  <defs>
+    <radialGradient id="arena-glow">
+      <stop stop-color="#f3f9ff" stop-opacity=".62"/>
+      <stop offset=".22" stop-color="#cbeeff" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#cbeeff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <symbol id="arena-1" viewBox="0 0 520 190">
+    <path fill="#0d2630" d="M0 0h520v190H0z"/>
+    <path fill="#24414a" d="M0 0h140l99 46v100L110 190H0zm520 0h-44l-50 48v97l62 45h32z"/>
+    <path fill="#1a323c" stroke="#426370" d="M172 0h288l-32 27H220zm48 151h208l57 39H124z"/>
+    <path fill="#101c2a" stroke="#72a6ae" stroke-width="3" d="M231 23h195l16 19v100l-16 18H231l-34-20V43Z"/>
+    <path fill="#17414b" stroke="#49868b" d="M244 34h170l16 14v86l-16 14H244l-31-15V51Z"/>
+    <ellipse class="light" cx="350" cy="83" rx="145" ry="81" fill="url(#arena-glow)"/>
+    <path d="m212 132 97-98m-58 114L366 34m30 114 34-35" stroke="#a9e1df" opacity=".24"/>
+    <path d="m226 112 32-8 16 6 35-55 13 16 24-43 14 38 41 7 29-15" fill="none" stroke="#a6ede5" stroke-width="1.5"/>
+    <path d="M336 63q10-15 24-14t25 13l6 28-13 17 27 18 17 25h-99l-7-27 31-17-13-17Z" fill="#10212b" stroke="#86dbd3" stroke-width="2"/>
+    <path d="m344 78 16 8 17-8m-17 8v12" fill="none" stroke="#e2fffb" stroke-width="2"/>
+    <path class="spark" d="M234 38h51m112 109h19m-91-95h8m-21 63h9m74-49h13" stroke="#aaffef" stroke-width="2"/>
+  </symbol>
+  <symbol id="arena-2" viewBox="0 0 520 190">
+    <path fill="#18182d" d="M0 0h520v190H0z"/>
+    <path fill="#262242" d="M0 0h520L370 64h-53zm0 190h520l-150-65h-53z"/>
+    <g fill="none" stroke="#7a70a5" stroke-width="2">
+      <path d="M493 0 375 65v58l118 67M174 0l143 65v58L174 190M393 56h127m-127 77h127"/>
+      <path d="m264 0 66 65m-12-65 25 65m34-65-22 65m-91 125 66-65m-12 65 25-65m34 65-22-65"/>
+    </g>
+    <path fill="#2c264b" stroke="#b2a0ef" stroke-width="2" d="m342 34 62 27 21 73-68 31-58-31 7-69Z"/>
+    <ellipse class="light" cx="365" cy="86" rx="111" ry="70" fill="url(#arena-glow)"/>
+    <path fill="#151627" stroke="#c7b8ff" stroke-width="2" d="M310 91q53-55 105 0-52 44-105 0Z"/>
+    <circle class="spark" cx="363" cy="89" r="17" fill="#c9bcff"/>
+    <path d="M363 77v24m-37 18 16 8m54-9-18 9" stroke="#4f4275" stroke-width="3"/>
+    <path d="M294 62h-17v66h17m130-66h17v66h-17" fill="none" stroke="#d6c9ff" stroke-dasharray="23 7" stroke-width="2"/>
+  </symbol>
+  <symbol id="arena-3" viewBox="0 0 520 190">
+    <path fill="#301d25" d="M0 0h520v190H0z"/>
+    <path fill="#402932" stroke="#865345" stroke-width="2" d="M0 0h143l167 57v75l-171 58H0zm520 0h-51l-44 50v88l48 52h47z"/>
+    <path d="m114 0 63 34h71l53 33m-187 123 63-34h71l53-33M455 0l-25 36h52l38 30m-65 124-25-36h52l38-30" fill="none" stroke="#e17d49" stroke-width="3"/>
+    <circle cx="354" cy="94" r="83" fill="#231e25" stroke="#c07f64" stroke-width="6" stroke-dasharray="43 8"/>
+    <circle cx="354" cy="94" r="72" fill="#492c33" stroke="#ffac75" stroke-width="2"/>
+    <ellipse class="light" cx="354" cy="94" rx="112" ry="91" fill="url(#arena-glow)"/>
+    <path d="m354 26 58 34v67l-58 36-57-36V60Z" fill="#54303b" stroke="#ffbd8f" stroke-width="2"/>
+    <path d="m354 42 45 78h-90Zm0 104-45-78h90Z" fill="none" stroke="#ffb17e" stroke-width="2"/>
+    <circle class="spark" cx="354" cy="94" r="19" fill="#ffd4a5"/>
+    <path d="m354 82 9 12-9 12-9-12Z" fill="#fff5df"/>
+  </symbol>
   <symbol id="enemy-art-1" viewBox="0 0 120 100">
     <g fill="none" stroke="currentColor">
       <circle cx="60" cy="50" r="39" opacity=".36" stroke-dasharray="22 7 4 8"/>
@@ -264,11 +391,15 @@
 
   <div class="top">
     <h1>實驗體21號</h1>
-    <span class="code">RESONANCE / v0.4.1</span>
+    <span class="code">RESONANCE / DEMO v0.5</span>
   </div>
   <p class="sub">能力越強，自我越薄。</p>
 
-  <div id="stage"></div>
+  <div class="game-tools" aria-label="遊戲設定">
+    <button type="button" id="back-title" hidden>回標題並保留進度</button>
+    <button type="button" id="sound-toggle" aria-pressed="false">音效</button>
+  </div>
+  <main id="stage"></main>
 
   <details>
     <summary>▸ 設計說明：為什麼是這些數字</summary>
@@ -282,7 +413,7 @@
       <tr><th>關卡</th><th>敵人</th><th>要學會什麼</th></tr>
       <tr><td>第 1 戰</td><td>殘響（180）</td><td>共鳴會累積、自我會掉。先建立「砍是有代價的」肌肉記憶。</td></tr>
       <tr><td>第 2 戰</td><td>審問者（240）</td><td>被預告的大招（崩解 34）要用力場擋；反噬會隨共鳴變痛。</td></tr>
-      <tr><td>第 3 戰</td><td>同化體・核（280）</td><td>三條資源同時吃緊：生命、自我、共鳴。</td></tr>
+      <tr><td>第 3 戰</td><td>同化體・核（365）</td><td>三條資源同時吃緊：生命、自我、共鳴。</td></tr>
     </table>
 
     <h3>二、數值表</h3>
@@ -312,7 +443,7 @@
       給它 10 點反擊之後，力場變成「用節奏換生存」而不是「放棄一回合」。</p>
 
     <h3>五、平衡怎麼調的</h3>
-    <p>把同一套公式抽出來跑自動對戰（每個分支 800 次），測「正常打」、「只按一個鍵」、「亂按」：</p>
+    <p>v0.4 曾按分支各跑 800 次自動對戰；下表保留當時的結果。v0.5 加入破綻、封鎖與解析，並提高核心生命。</p>
     <table>
       <tr><th>打法</th><th>通關率</th><th>結果</th></tr>
       <tr><td>只會砍</td><td>0%</td><td>第 3 戰自我歸零</td></tr>
@@ -338,7 +469,13 @@
       這也是我用模擬先排除掉的版本——最早做的「每回合都能按」版本，只按新招就能 100% 通關，
       等於把前面四種行動的意義抹掉。</p>
 
-    <h3>七、拖太久它會不耐煩</h3>
+    <h3>七、別讓敵人讀出你的下一手</h3>
+    <p>連續兩手使用同一個主攻招式，敵人會解析它，傷害減半。換招或插入力場、靜心就能避開解析；
+       正在被解析的招式會在按鈕上顯示折減後的傷害。</p>
+    <p>用力場扛過「崩解」會打開一回合的破綻。下一手若用共鳴斬、盧恩爆發、裂痕或超載，多打 18 點；
+       改用其他行動就會錯過。核心在「回聲」回合開始時，若你已有 4 點以上共鳴，會改用「共鳴封鎖」；
+       敵人亮出預告後就不會改招。你可以先用盧恩爆發，或以力場、呼名或回聲壁阻止封鎖；沒擋下就會受傷並失去最多 2 點共鳴。</p>
+    <h3>拖太久它會不耐煩</h3>
     <p>只要一直力場、一直靜心，敵人的傷害會在第 13 回合後每回合 +2。
       這條規則是為了關掉「純防禦磨到赢」：模擬裡只按力場可以撐 80 回合，
       加上不耐煩之後變成 0%。畫面上會顯示「它不耐煩了 +N」，不是偷偷加。</p>
@@ -360,8 +497,8 @@
     <h3>九、已知限制</h3>
     <ul>
       <li>三場戰鬥，沒有隨機事件、沒有裝備與 Build 池。</li>
-      <li>沒有音效與完整角色動畫，受擊回饋以數字、短暫震動與邊框提示呈現。</li>
-      <li>敵人是固定循環，不是 AI；重玩會背得出順序。</li>
+      <li>音效為簡短的合成提示音，沒有配樂、配音或完整角色動畫。</li>
+      <li>敵人有固定的出招節奏；核心會依照當前共鳴切換招式。</li>
       <li>「呼名」是保命牌，安全通關時通常不會用到——這是刻意的，但也代表它在一般遊玩中出場率低。</li>
       <li>分支只解鎖一個新行動，還沒有做到「同一場戰鬥裡有完全不同的資源循環」。</li>
     </ul>
@@ -378,6 +515,11 @@
 
   var SAVE_KEY = "exp21_run_v3";
   var BEST_KEY = "exp21_best_v3";
+  var ROUTES_KEY = "exp21_routes_v5";
+  var SOUND_KEY = "exp21_sound_v5";
+  var routeNames = { ember:"餘燼", sharpen:"銳化", surge:"湧動", bulwark:"壁壘" };
+  var routes = [["ember","surge"],["ember","bulwark"],["sharpen","surge"],["sharpen","bulwark"]];
+  var attackNames = {slash:"共鳴斬", ult:"盧恩爆發", fracture:"裂痕", overload:"超載"};
 
   /* ================= 設定 ================= */
   var CFG = {
@@ -394,8 +536,12 @@
     guardMul: 0.35,
     guardCounter: 10,
     stormFrom: 12,
-    stormStep: 2
+    stormStep: 2,
+    openingBonus: 18,
+    lockThreshold: 4
   };
+  var CORE_LOCK = { name:"共鳴封鎖", dmg:9, resDrain:2,
+    voice:"它鎖住了高共鳴訊號。力場可守住共鳴。" };
 
   var ENEMIES = [
     {
@@ -404,7 +550,7 @@
       entry: "門鎖剛鬆開，玻璃裡的倒影卻先一步抬起頭。",
       pattern: [
         { name: "侵蝕", dmg: 4 },
-        { name: "崩解", dmg: 28, voice: "玻璃另一側的你，握緊了拳。" },
+        { name: "崩解", dmg: 28, opens: true, voice: "玻璃另一側的你，握緊了拳。" },
         { name: "靜默", dmg: 0, heal: 6 }
       ]
     },
@@ -416,18 +562,18 @@
         { name: "詰問", dmg: 4 },
         { name: "反噬", dmg: 2, reflect: 5, voice: "「你借來多少聲音，我就還你多少。」" },
         { name: "凝視", dmg: 3, egoDrain: 5 },
-        { name: "崩解", dmg: 34 }
+        { name: "崩解", dmg: 34, opens: true }
       ]
     },
     {
-      name: "同化體・核", tag: "THE CORE / 你本來會變成的樣子", hp: 280, scale: 1,
+      name: "同化體・核", tag: "THE CORE / 你本來會變成的樣子", hp: 365, scale: 1,
       location: "共鳴機房",
       entry: "所有門都連到這裡。核心的監視畫面裡，站著一個比你早一步到達的人。",
       pattern: [
         { name: "侵蝕", dmg: 4 },
-        { name: "崩解", dmg: 40, voice: "「把最後一點自我交給我，門就會開。」" },
+        { name: "崩解", dmg: 40, opens: true, voice: "「把最後一點自我交給我，門就會開。」" },
         { name: "靜默", dmg: 0, heal: 8 },
-        { name: "回聲", dmg: 3, egoDrain: 6 }
+        { name: "回聲", dmg: 3, egoDrain: 6, locks: true }
       ]
     }
   ];
@@ -501,15 +647,20 @@
   /* ================= 派生數值：所有平衡都集中在這裡 ================= */
   function maxEgo(){ return CFG.egoMax + (S.ups.ember ? 20 : 0); }
   function resMax(){ return CFG.resMax + (S.ups.surge ? 2 : 0); }
-  function slashDmg(r){ return 12 + r * 8 + (S.ups.sharpen ? 4 : 0); }
-  function ultDmg(r){ return 30 + r * 24; }
+  function openingBonus(){ return S.opening ? CFG.openingBonus : 0; }
+  function attackDamage(action, base){
+    var damage = base + openingBonus();
+    return S.lastAttack === action ? Math.floor(damage / 2) : damage;
+  }
+  function slashDmg(r){ return attackDamage("slash", 12 + r * 8 + (S.ups.sharpen ? 4 : 0)); }
+  function ultDmg(r){ return attackDamage("ult", 30 + r * 24); }
   function calmHeal(){ return (S.ups.surge ? CFG.calmHeal - 6 : CFG.calmHeal) + (S.ups.ember ? 6 : 0); }
   function guardMul(){ return S.ups.bulwark ? 0.2 : CFG.guardMul; }
   function guardCost(){ return S.ups.bulwark ? 0 : CFG.guardEgo; }
 
   /* 分支解鎖的新行動（一場只能用一次） */
-  function fractureDmg(r){ return 30 + r * 14; }
-  function overloadDmg(r){ return 34 + r * 16; }
+  function fractureDmg(r){ return attackDamage("fracture", 30 + r * 14); }
+  function overloadDmg(r){ return attackDamage("overload", 34 + r * 16); }
 
   function storm(){ return Math.max(0, S.turn - CFG.stormFrom - 1) * CFG.stormStep; }
   function used(k){ return !!(S.used && S.used[k]); }
@@ -537,10 +688,13 @@
   function canOverload(){ return S.hp > 18; }
 
   function enemy(){ return ENEMIES[S.stage]; }
-  function intent(){ var e = enemy(); return e.pattern[S.phase % e.pattern.length]; }
+  function intent(){
+    var e = enemy();
+    var move = e.pattern[S.phase % e.pattern.length];
+    return move.locks && S.res >= CFG.lockThreshold ? CORE_LOCK : move;
+  }
 
-  function intentDamage(){
-    var p = intent();
+  function intentDamage(p){
     if (p.heal) return 0;
     var base = p.dmg + Math.floor(S.phase / enemy().pattern.length) * enemy().scale + S.enrage + storm();
     if (p.reflect) base += S.res * p.reflect;
@@ -574,6 +728,70 @@
     try { localStorage.setItem(BEST_KEY, String(Math.max(best(), n))); } catch(e){}
   }
 
+  function completedRoutes(){
+    try {
+      var saved = JSON.parse(localStorage.getItem(ROUTES_KEY) || "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch(e){ return []; }
+  }
+
+  function recordRoute(){
+    var key = S.picks.join(":");
+    var collection = completedRoutes();
+    if (collection.includes(key) || !routes.some(function(route){ return route.join(":") === key; })) return;
+    collection.push(key);
+    try { localStorage.setItem(ROUTES_KEY, JSON.stringify(collection)); } catch(e){}
+  }
+
+  function archiveHTML(){
+    var collection = completedRoutes();
+    var count = 0;
+    var list = routes.map(function(route){
+      var done = collection.includes(route.join(":"));
+      if (done) count++;
+      return '<li' + (done ? ' class="complete"' : '') + '>' +
+        routeNames[route[0]] + ' → ' + routeNames[route[1]] + '<br>' +
+        (done ? '已通關' : '尚未通關') + '</li>';
+    }).join("");
+    return '<details class="demo-drawer"><summary>通關路線 ' + count + '／' + routes.length +
+      '</summary><ul class="route-list">' + list + '</ul></details>';
+  }
+
+  /* ================= 音效（預設靜音） ================= */
+  var audioContext;
+  var soundEnabled = false;
+  try { soundEnabled = localStorage.getItem(SOUND_KEY) === "on"; } catch(e){}
+  var tones = {
+    start:[164,247], choice:[247,330], slash:[220,132], ult:[440,196], guard:[122,155],
+    calm:[220,330], fracture:[290,138], call:[196,392], overload:[494,124],
+    echo:[174,348], win:[262,330,392], lose:[196,147,98]
+  };
+
+  function playSound(key){
+    if (!soundEnabled) return;
+    var Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    try {
+      if (!audioContext) audioContext = new Audio();
+      if (audioContext.state === "suspended") audioContext.resume().catch(function(){});
+      tones[key].forEach(function(hz, index){
+        var at = audioContext.currentTime + index * .07;
+        var note = audioContext.createOscillator();
+        var envelope = audioContext.createGain();
+        note.type = "sine";
+        note.frequency.value = hz;
+        envelope.gain.setValueAtTime(.001, at);
+        envelope.gain.linearRampToValueAtTime(.075, at + .018);
+        envelope.gain.exponentialRampToValueAtTime(.001, at + .16);
+        note.connect(envelope);
+        envelope.connect(audioContext.destination);
+        note.onended = function(){ envelope.disconnect(); };
+        note.start(at);
+        note.stop(at + .17);
+      });
+    } catch(e){ /* 音效不可用時，遊戲仍可操作。 */ }
+  }
+
   /* ================= 流程 ================= */
   function startBattle(){
     var e = enemy();
@@ -583,6 +801,8 @@
     S.guard = false;
     S.ward = false;
     S.parry = false;
+    S.opening = false;
+    S.lastAttack = null;
     S.used = {};
     S.res = 0;
     S.enrage = 0;
@@ -606,6 +826,7 @@
   }
 
   function takeBranch(id){
+    playSound("choice");
     S.ups[id] = true;
     S.picks.push(id);
     S.hp = Math.min(CFG.maxHp, S.hp + CFG.betweenHp);
@@ -616,6 +837,8 @@
 
   /* ================= 渲染 ================= */
   var root = document.getElementById("stage");
+  var backTitle = document.getElementById("back-title");
+  var soundToggle = document.getElementById("sound-toggle");
   root.tabIndex = -1;
 
   function focusStage(){
@@ -624,6 +847,7 @@
   }
 
   function render(){
+    backTitle.hidden = false;
     document.body.classList.remove("low");
     if (S.screen === "battle") return renderBattle();
     if (S.screen === "branch") return renderBranch();
@@ -663,9 +887,10 @@
 
   function intentHTML(){
     var p = intent();
-    var d = intentDamage();
+    var d = intentDamage(p);
     var danger = (!p.heal && d >= 20) ? " danger" : "";
-    var t = "下一手：<b>" + p.name + "</b>";
+    var t = icon(p.heal ? "health" : (danger ? "danger" : "aim")) +
+      " 下一手：<b>" + p.name + "</b>";
 
     if (p.heal){
       t += "　回復 " + p.heal;
@@ -680,14 +905,18 @@
       }
     }
     if (p.egoDrain) t += "　自我 −" + p.egoDrain;
+    if (p.resDrain) t += "　共鳴 −" + p.resDrain + "（可防）";
 
     return '<div class="intent' + danger + '">' + t +
-      (p.voice ? '<span class="intent-voice">' + p.voice + '</span>' : "") + "</div>";
+      (p.voice ? '<span class="intent-voice">' + p.voice + '</span>' : "") +
+      (attackNames[S.lastAttack] ? '<span class="adaptive">解析：再用「' +
+        attackNames[S.lastAttack] + '」傷害減半</span>' : "") + "</div>";
   }
 
   function renderBattle(){
     var e = enemy();
-    var incoming = intentDamage();
+    var move = intent();
+    var incoming = intentDamage(move);
     var recovery = Math.min(calmHeal(), maxEgo() - S.ego);
     var enrageGain = Math.min(CFG.enrageStep, CFG.enrageCap - S.enrage);
 
@@ -695,13 +924,13 @@
       stageBar() +
        '<div class="battle-top">' +
        '<div class="enemy stage-' + (S.stage + 1) + '" id="enemyBox">' +
-         '<div class="enemy-head"><div>' +
+         '<div class="enemy-head"><svg class="arena-art" aria-hidden="true"><use href="#arena-' +
+           (S.stage + 1) + '"/></svg><div>' +
            '<div class="eyebrow">第 ' + (S.stage + 1) + '／' + ENEMIES.length + ' 戰 · ' + e.location + '</div>' +
            '<div class="name">' + e.name + '</div>' +
            '<div class="tag">' + e.tag + '</div>' +
-         '</div><svg class="enemy-art" aria-hidden="true"><use href="#enemy-art-' +
-           (S.stage + 1) + '"/></svg></div>' +
-        '<div class="barRow"><span>生命</span><span><b>' + S.enemyHp + '</b> / ' + e.hp + '</span></div>' +
+         '</div></div>' +
+         '<div class="barRow"><span class="icon-label health-label">' + icon("health") + '生命</span><span><b>' + S.enemyHp + '</b> / ' + e.hp + '</span></div>' +
         '<div class="bar hp"><i style="width:' + pct(S.enemyHp, e.hp) + '%"></i></div>' +
         intentHTML() +
       '</div>' +
@@ -709,15 +938,15 @@
       '<div class="player">' +
         '<div class="who">實驗體 21 號</div>' +
         '<div class="row">' +
-          '<div class="barRow"><span>生命</span><span><b>' + S.hp + '</b> / ' + CFG.maxHp + '</span></div>' +
+          '<div class="barRow"><span class="icon-label health-label">' + icon("health") + '生命</span><span><b>' + S.hp + '</b> / ' + CFG.maxHp + '</span></div>' +
           '<div class="bar hp"><i style="width:' + pct(S.hp, CFG.maxHp) + '%"></i></div>' +
         '</div>' +
         '<div class="row">' +
-          '<div class="barRow"><span>自我</span><span><b>' + S.ego + '</b> / ' + maxEgo() + '</span></div>' +
+          '<div class="barRow"><span class="icon-label ego-label">' + icon("ego") + '自我</span><span><b>' + S.ego + '</b> / ' + maxEgo() + '</span></div>' +
           '<div class="bar ego"><i style="width:' + pct(S.ego, maxEgo()) + '%"></i></div>' +
         '</div>' +
         '<div class="res">' +
-          '<span>共鳴</span><span class="pips">' + pips() + '</span>' +
+          '<span class="icon-label res-label">' + icon("resonance") + '共鳴</span><span class="pips">' + pips() + '</span>' +
           (S.enrage > 0 ? '<span class="enrage">它變強了 +' + S.enrage + '</span>' : "") +
           (storm() > 0 ? '<span class="enrage">它不耐煩了 +' + storm() + '</span>' : "") +
            (isLow() ? '<span class="ego-warning">自我偏低</span>' : "") +
@@ -727,14 +956,17 @@
 
        '</div>' +
 
-      '<div class="actions">' +
+       (S.opening ? '<div class="opening">' + icon("aim") + ' 破綻只維持這一手｜四種主攻招式傷害 +' +
+         CFG.openingBonus + '</div>' : "") +
+       '<div class="actions">' +
         specialHTML() +
         btn("slash", "共鳴斬", "本次傷害 " + slashDmg(S.res), "自我 −" + CFG.slashEgo + "｜共鳴 +1", false) +
         btn("ult", "盧恩爆發", S.res < 3 ? "共鳴不足（" + S.res + "／3）" : "本次傷害 " + ultDmg(S.res),
             "自我 −" + CFG.ultEgo + "｜共鳴 −1", S.res < 3) +
-        btn("guard", "力場", (intent().heal ? "敵人會回血" : "預計受傷 " + Math.round(incoming * guardMul())) +
+        btn("guard", "力場", (move.heal ? "敵人會回血" : "預計受傷 " + Math.round(incoming * guardMul())) +
             "｜反擊 " + CFG.guardCounter,
-            guardCost() ? "自我 −" + guardCost() : "不耗自我", false) +
+            (guardCost() ? "自我 −" + guardCost() : "不耗自我") +
+              (move.opens ? "｜扛過可打開破綻" : (move.resDrain ? "｜守住共鳴" : "")), false) +
         btn("calm", "靜心",
             recovery ? "本次自我 +" + recovery : "自我已滿",
             recovery ? "共鳴 −1｜" + (enrageGain ? "敵方增傷 +" + enrageGain : "敵方增傷已滿") : "不需回復",
@@ -771,11 +1003,17 @@
     }).join("");
   }
 
+  function icon(name){
+    return '<svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-' + name + '"/></svg>';
+  }
+
   function btn(k, title, desc, cost, disabled, extra){
     var cls = " class=\"" + (k === "ult" ? "ult" : (extra || "")) + "\"";
+    if (!disabled && S.lastAttack === k) desc += "｜已被解析";
     return '<button id="b-' + k + '"' + cls + (disabled ? " disabled" : "") + '>' +
+             '<span class="icon-tile">' + icon(k) + '</span><span class="action-copy">' +
              '<span class="t">' + title + '</span>' +
-             '<span class="d">' + desc + '<span class="c">' + cost + '</span></span>' +
+             '<span class="d">' + desc + '<span class="c">' + cost + '</span></span></span>' +
            '</button>';
   }
 
@@ -787,7 +1025,13 @@
     if ((k === "fracture" || k === "call" || k === "overload" || k === "echo") && used(k)) return;
     if (k === "overload" && !canOverload()) return;
 
+    playSound(k);
     S.guard = false;
+    var enemyMove = intent();
+    var bonus = openingBonus() ? " + 破綻 " + openingBonus() : "";
+    var repeat = S.lastAttack === k;
+    var calculationEnd = repeat ? "）÷ 2（解析）" : "";
+    var calculationStart = repeat ? "（" : "";
     var note = "";
 
     if (k === "slash"){
@@ -797,8 +1041,8 @@
       S.res = clamp(S.res + 1, 0, resMax());
       S.ego = Math.max(0, S.ego - CFG.slashEgo);
       note = '共鳴斬　<span class="num">' + dmg + "</span> 傷害" +
-             '<span class="calc">' + (S.ups.sharpen ? "12 + 4 + " : "12 + ") +
-             "共鳴 " + before + " × 8 = " + dmg +
+             '<span class="calc">' + calculationStart + (S.ups.sharpen ? "12 + 4 + " : "12 + ") +
+              "共鳴 " + before + " × 8" + bonus + calculationEnd + " = " + dmg +
              "　｜　自我 −" + CFG.slashEgo + "　｜　共鳴 → " + S.res + "</span>";
 
     } else if (k === "ult"){
@@ -808,7 +1052,7 @@
       S.res = clamp(S.res - 1, 0, resMax());
       S.ego = Math.max(0, S.ego - CFG.ultEgo);
       note = '盧恩爆發　<span class="num">' + d2 + "</span> 傷害" +
-             '<span class="calc">30 + 共鳴 ' + b2 + " × 24 = " + d2 +
+             '<span class="calc">' + calculationStart + '30 + 共鳴 ' + b2 + " × 24" + bonus + calculationEnd + " = " + d2 +
              "　｜　自我 −" + CFG.ultEgo + "　｜　共鳴 → " + S.res + "</span>";
 
     } else if (k === "guard"){
@@ -833,7 +1077,7 @@
       S.enemyHp = Math.max(0, S.enemyHp - d3);
       S.ego = Math.max(0, S.ego - 14);
       note = '裂痕　<span class="num">' + d3 + "</span> 傷害" +
-             '<span class="calc">30 + 共鳴 ' + b3 + " × 14 = " + d3 +
+             '<span class="calc">' + calculationStart + '30 + 共鳴 ' + b3 + " × 14" + bonus + calculationEnd + " = " + d3 +
              "　｜　自我 −14　｜　共鳴不消耗　｜　一場一次</span>";
 
     } else if (k === "call"){
@@ -853,7 +1097,7 @@
       S.enemyHp = Math.max(0, S.enemyHp - d4);
       S.hp = Math.max(0, S.hp - 18);
       note = '超載　<span class="num">' + d4 + "</span> 傷害" +
-             '<span class="calc">34 + 共鳴 ' + b4 + " × 16 = " + d4 +
+             '<span class="calc">' + calculationStart + '34 + 共鳴 ' + b4 + " × 16" + bonus + calculationEnd + " = " + d4 +
              "　｜　生命 −18　｜　共鳴不消耗　｜　一場一次</span>";
 
     } else if (k === "echo"){
@@ -863,6 +1107,7 @@
              '<span class="calc">反擊 = 它的原始傷害　｜　一場一次</span>';
     }
 
+    S.lastAttack = attackNames[k] ? k : null;
     S.playerLog = note;
     S.enemyLog = "";
 
@@ -870,12 +1115,11 @@
     if (S.hp <= 0) return lose("dead");
     if (S.ego <= 0) return lose("assimilate");
 
-    enemyTurn();
+    enemyTurn(enemyMove);
   }
 
-  function enemyTurn(){
-    var p = intent();
-    var raw = intentDamage();
+  function enemyTurn(p){
+    var raw = intentDamage(p);
     var line = "";
 
     if (p.heal){
@@ -907,8 +1151,15 @@
         S.ego = Math.max(0, S.ego - p.egoDrain);
         line += '<span class="calc">' + p.name + "：自我 −" + p.egoDrain + "</span>";
       }
+      if (p.resDrain){
+        var drained = S.guard ? 0 : Math.min(S.res, p.resDrain);
+        S.res -= drained;
+        line += '<span class="calc">' + (S.guard ? "力場擋住共鳴封鎖。" : "共鳴 −" + drained) + "</span>";
+      }
     }
 
+    S.opening = S.guard && !!p.opens;
+    if (S.opening) line += '<span class="calc">力場打開了破綻，下一手可反攻。</span>';
     S.ward = false;
     S.parry = false;
     S.enemyLog = line;
@@ -943,13 +1194,15 @@
         '<span>下一戰　生命 <b>' + afterHp + '</b>／' + CFG.maxHp + '　自我回滿</span>' +
       '</div><div class="branchChoices">';
 
+    var branchIcons = {ember:"call", sharpen:"fracture", surge:"overload", bulwark:"echo"};
     S.branchOptions.forEach(function(o){
       var nextEgo = maxEgo() + (o.id === "ember" ? 20 : 0);
       html += '<button class="choice" data-id="' + o.id + '">' +
+                 '<span class="icon-tile">' + icon(branchIcons[o.id]) + '</span><span class="action-copy">' +
                  '<span class="ct">' + o.t + '</span>' +
                  '<span class="cd">' + o.d + '</span>' +
                  '<span class="cost">' + o.c + '</span>' +
-                 '<span class="preview">下一戰自我：' + nextEgo + '／' + nextEgo + '</span>' +
+                 '<span class="preview">下一戰自我：' + nextEgo + '／' + nextEgo + '</span></span>' +
                '</button>';
     });
 
@@ -972,6 +1225,7 @@
   function lose(kind){
     S.screen = "end";
     clearSave();
+    playSound("lose");
 
     var title, text;
     if (kind === "assimilate"){
@@ -989,6 +1243,8 @@
     S.screen = "end";
     clearSave();
     bumpBest(best() + 1);
+    recordRoute();
+    playSound("win");
     showEnd(true, "共鳴終止",
       "同化體停下來的瞬間，你聽見自己的名字。\n\n" +
       (S.ego <= 0 ? "你是把自己燒到見底才停住它的。自我歸零那一步，你比它快了一拍。\n\n" : "") +
@@ -1000,9 +1256,9 @@
 
   function showEnd(win, title, text){
     document.body.classList.remove("low");
-    var names = { ember: "餘燼", sharpen: "銳化", surge: "湧動", bulwark: "壁壘" };
+    backTitle.hidden = true;
     var picks = S.picks.length
-      ? S.picks.map(function(p){ return names[p] || p; }).join(" → ")
+      ? S.picks.map(function(p){ return routeNames[p]; }).join(" → ")
       : "（沒有做任何選擇）";
     var epilogue = win ? S.picks.map(function(p){ return EPILOGUE[p]; }).filter(Boolean).join("\n\n") : "";
 
@@ -1021,16 +1277,22 @@
           '<div>通關次數：<b>' + best() + '</b></div>' +
         '</div>' +
         '<button class="btn primary" id="again">再走一次</button>' +
+        '<button class="btn" id="end-title">回到標題</button>' +
+        (win ? archiveHTML() : "") +
       '</div></div>';
 
     document.getElementById("again").addEventListener("click", function(){
+      playSound("start");
       newRun();
     });
+    document.getElementById("end-title").addEventListener("click", returnToTitle);
     focusStage();
   }
 
   /* ================= 標題畫面 ================= */
   function renderTitle(){
+    backTitle.hidden = true;
+    document.body.classList.remove("low");
     var s = load();
     root.innerHTML =
        '<div class="center title-screen">' +
@@ -1046,11 +1308,18 @@
              (CFG.egoMax + (s.ups && s.ups.ember ? 20 : 0)) + '・從離開處接續</div>'
            : "") +
         '<button class="btn' + (s ? "" : " primary") + '" id="fresh">開始新的一輪</button>' +
-         '<div class="recap"><div>通關次數：<b>' + best() + '</b></div></div></div>' +
+          '<details class="demo-drawer"><summary>第一次玩？查看操作說明</summary><ol>' +
+            '<li>先看敵方「下一手」，再點行動；鍵盤可用 Tab 選擇、Enter 確認。</li>' +
+            '<li>共鳴斬累積共鳴，有 3 點就能用盧恩爆發。連出同一個主攻招式會傷害減半；自我見底前可用靜心回復。</li>' +
+            '<li>用力場擋崩解，下一手趁破綻反攻。兩次記憶選擇各會解鎖一招，每戰限用一次。</li>' +
+            '<li>生命或自我歸零就會中止；若先擊倒敵人，這一戰仍算贏。每回合會在這個瀏覽器自動存檔。</li>' +
+          '</ol></details>' + archiveHTML() +
+          '<div class="recap"><div>通關次數：<b>' + best() + '</b></div></div></div>' +
       '</div>';
 
     var c = document.getElementById("cont");
     if (c) c.addEventListener("click", function(){
+      playSound("start");
       S = s;
       if (S.screen !== "battle" && S.screen !== "branch") S.screen = "battle";
       render();
@@ -1058,14 +1327,31 @@
     });
     document.getElementById("fresh").addEventListener("click", function(){
       if (s && !window.confirm("開始新的一輪會覆蓋目前的進度。確定重新開始？")) return;
+      playSound("start");
       clearSave();
       newRun();
     });
   }
 
+  function returnToTitle(){
+    renderTitle();
+    focusStage();
+  }
+
+  function renderSoundToggle(){
+    soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+    soundToggle.innerHTML = icon("sound") + " 音效：" + (soundEnabled ? "開" : "關");
+  }
+
   /* ================= 啟動 ================= */
-  var saved = load();
-  if (saved) S = saved;
+  backTitle.addEventListener("click", returnToTitle);
+  soundToggle.addEventListener("click", function(){
+    soundEnabled = !soundEnabled;
+    try { localStorage.setItem(SOUND_KEY, soundEnabled ? "on" : "off"); } catch(e){}
+    renderSoundToggle();
+    playSound("choice");
+  });
+  renderSoundToggle();
   renderTitle();
 })();
 </script>
